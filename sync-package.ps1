@@ -2,7 +2,11 @@
 param(
     [string]$SourceDir = "$PSScriptRoot",
     [string]$PackageDir = "$PSScriptRoot\package",
-    [string]$FnPack = ""
+    [string]$FnPack = "",
+    # 飞牛开发者签名材料：正式包必须签名，本地调试可加 -NoSign
+    [string]$Key = "D:\fnos-signing\developer.key",
+    [string]$Cert = "D:\fnos-signing\developer.crt",
+    [switch]$NoSign
 )
 
 $ErrorActionPreference = "Stop"
@@ -36,11 +40,12 @@ foreach ($file in $filesToSync) {
 }
 
 # ---------- 3. 清理不需要打包的内容 ----------
-# 内置反向代理已移除（v2.5.0），避免源目录遗留的空 rproxy 目录混进发布包
-$rproxyRemnant = Join-Path $PackageDir "app\rproxy"
-if (Test-Path $rproxyRemnant) {
-    Remove-Item -Recurse -Force $rproxyRemnant
-    Write-Host "  已清理残留 rproxy 目录"
+# rproxy 只保留运行时需要的二进制，删除 Go 源码与构建脚本
+$rproxyDir = Join-Path $PackageDir "app\rproxy"
+if (Test-Path $rproxyDir) {
+    Remove-Item -Recurse -Force (Join-Path $rproxyDir "src") -ErrorAction SilentlyContinue
+    Remove-Item -Force (Join-Path $rproxyDir "build.sh") -ErrorAction SilentlyContinue
+    Write-Host "  已清理 rproxy 源码（保留二进制）"
 }
 
 # Python 字节码缓存与调试用的 source map
@@ -68,8 +73,9 @@ if (Test-Path $newLogo) {
 # ---------- 4. 定位 fnpack.exe ----------
 if (-not $FnPack) {
     $candidates = @(
-        "$SourceDir\..\fnpack.exe",
+        # 优先使用项目根目录的 fnpack（需支持 --key/--cert 签名，建议 1.3.4+）
         "$SourceDir\fnpack.exe",
+        "$SourceDir\..\fnpack.exe",
         "C:\Users\65198\CodeBuddy\文件收集\fnpack.exe"
     )
     if (-not $FnPack) {
@@ -102,11 +108,32 @@ if (-not $pkgVersion) {
 }
 Write-Host "  版本号: $pkgVersion"
 
-# ---------- 6. 从 package/ 构建 fpk ----------
+# ---------- 6. 校验签名材料 ----------
+# 飞牛要求正式包使用开发者证书签名；fnpack 会自动生成
+# META-INF/signature.json、checksums.json、developer.crt
+$signArgs = @()
+if ($NoSign) {
+    Write-Host "  [警告] -NoSign：生成未签名包，仅用于本地调试，不能上架" -ForegroundColor Yellow
+    $signArgs += "--nosign"
+} else {
+    if (-not (Test-Path $Key)) {
+        Write-Host "  [错误] 未找到签名私钥: $Key（可用 -Key 指定，或加 -NoSign 跳过签名）" -ForegroundColor Red
+        exit 1
+    }
+    if (-not (Test-Path $Cert)) {
+        Write-Host "  [错误] 未找到签名证书: $Cert（可用 -Cert 指定，或加 -NoSign 跳过签名）" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  签名私钥: $Key"
+    Write-Host "  签名证书: $Cert"
+    $signArgs += @("--key", $Key, "--cert", $Cert)
+}
+
+# ---------- 7. 从 package/ 构建 fpk ----------
 Write-Host "=== fnpack build -d $PackageDir ===" -ForegroundColor Cyan
 Push-Location $PackageDir
 try {
-    & $FnPack build -d $PackageDir
+    & $FnPack build -d $PackageDir @signArgs
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  [错误] fnpack 构建失败，退出码 $LASTEXITCODE" -ForegroundColor Red
         exit 1
@@ -126,7 +153,7 @@ if (-not $builtFpk) {
     exit 1
 }
 
-# ---------- 7. 重命名为带版本号的 fpk（输出到 SourceDir） ----------
+# ---------- 8. 重命名为带版本号的 fpk（输出到 SourceDir） ----------
 $outputPath = Join-Path $SourceDir "file-collector-$pkgVersion.fpk"
 if ($builtFpk -ne $outputPath -and (Test-Path $outputPath)) { Remove-Item -Force $outputPath }
 Move-Item -Force $builtFpk $outputPath

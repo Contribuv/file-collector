@@ -63,13 +63,13 @@ start() {
     log "=== START ==="
 
     # ---- 第1步：Python ----
-    log "[1/7] 查找 Python 3..."
+    log "[1/8] 查找 Python 3..."
     PYTHON_BIN="$(command -v python3 2>/dev/null)"
     [ -z "$PYTHON_BIN" ] && { log "FATAL: 找不到 python3!"; exit 1; }
     log "  Python: $($PYTHON_BIN --version 2>&1)"
 
     # ---- 第2步：查找 app.py ----
-    log "[2/7] 查找 app.py..."
+    log "[2/8] 查找 app.py..."
 
     # 打印 TRIM_APPDEST 实际目录结构
     log "  TRIM_APPDEST = ${TRIM_APPDEST}"
@@ -115,7 +115,7 @@ start() {
     ls -la >> "$DEBUG_LOG"
 
     # ---- 第3步：虚拟环境 ----
-    log "[3/7] 虚拟环境..."
+    log "[3/8] 虚拟环境..."
 
     [ ! -d "$VAR_DIR" ] && mkdir -p "$VAR_DIR"
     touch "${VAR_DIR}/.write_test" 2>/dev/null && rm -f "${VAR_DIR}/.write_test" || {
@@ -242,7 +242,7 @@ start() {
     pip list --format=columns >> "$DEBUG_LOG" 2>&1
 
     # ---- 第4步：准备目录、迁移旧数据、权限 ----
-    log "[4/7] 准备目录、迁移旧数据..."
+    log "[4/8] 准备目录、迁移旧数据..."
     mkdir -p "$DATA_DIR" "$UPLOAD_BASE"
 
     # 自动迁移旧数据（v2.1.28- 数据在 TRIM_PKGVAR，v2.1.29+ 迁到 SHARE/data）
@@ -256,7 +256,7 @@ start() {
     fi
 
     # ---- 第5步：数据库恢复检查 ----
-    log "[5/7] 检查数据库..."
+    log "[5/8] 检查数据库..."
     DB_PATH="${DATA_DIR}/file_collector.db"
     DB_VALID=0
 
@@ -328,8 +328,34 @@ start() {
         fi
     fi
 
-    # ---- 第6步：清理旧进程并启动 ----
-    log "[6/7] 清理旧进程并启动..."
+    # ---- 第6步：Go 反向代理二进制检测 ----
+    log "[6/8] 检测 Go 反向代理..."
+    RPROXY_DIR="${APP_DIR%/*}/rproxy"
+    ARCH=$(uname -m)
+    RPROXY_BIN=""
+    if [ -d "$RPROXY_DIR" ]; then
+        case "$ARCH" in
+            x86_64|amd64)
+                [ -f "${RPROXY_DIR}/fc-rproxy-amd64" ] && RPROXY_BIN="${RPROXY_DIR}/fc-rproxy-amd64"
+                ;;
+            aarch64|arm64)
+                [ -f "${RPROXY_DIR}/fc-rproxy-arm64" ] && RPROXY_BIN="${RPROXY_DIR}/fc-rproxy-arm64"
+                ;;
+        esac
+        if [ -n "$RPROXY_BIN" ]; then
+            chmod +x "$RPROXY_BIN" 2>/dev/null || true
+            log "  Go 反向代理: ${RPROXY_BIN}"
+            export RPROXY_BIN_PATH="$RPROXY_BIN"
+        else
+            log "  WARN: 未找到对应架构的 Go 反向代理二进制，内置反代将不可用"
+            log "  可在 NAS 上执行 ${RPROXY_DIR}/build.sh 编译对应架构版本"
+        fi
+    else
+        log "  INFO: 反代目录不存在: ${RPROXY_DIR}"
+    fi
+
+    # ---- 第7步：清理旧进程并启动 ----
+    log "[7/8] 清理旧进程并启动..."
     [ -f "$PID_FILE" ] && {
         OLD=$(cat "$PID_FILE")
         kill -0 "$OLD" 2>/dev/null && kill -9 "$OLD" 2>/dev/null
@@ -389,7 +415,7 @@ start() {
         }
     done
 
-    log "[7/7] 启动成功! 端口 ${APP_PORT}"
+    log "[8/8] 启动成功! 端口 ${APP_PORT}"
 
     # 启动成功后三重备份数据库（DATA_DIR + PKGVAR + /var/backups）
     if [ -f "$DB_PATH" ] && [ -s "$DB_PATH" ]; then

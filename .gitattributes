@@ -12,3 +12,7 @@
 *.pyc binary
 *.db binary
 *.sqlite binary
+
+# 内置反向代理预编译二进制（无扩展名，显式声明避免被当作文本做换行转换）
+app/rproxy/fc-rproxy-amd64 binary
+app/rproxy/fc-rproxy-arm64 binary

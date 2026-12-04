@@ -406,7 +406,7 @@ initFnOSTheme();
         <div class="mac-main">
 
             {% if is_fn_admin %}
-            <!-- 访问配置：只展示应用访问地址；公网访问由用户自建反向代理后回填（仅飞牛管理员） -->
+            <!-- 访问配置：应用访问地址 + 内置反向代理 + 公网地址（仅飞牛管理员） -->
             <div class="mac-section" id="section-access">
                 <h2>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -434,14 +434,83 @@ initFnOSTheme();
                     </div>
                 </div>
 
-                <!-- 公网访问：应用不再内置反代，由用户自建反代后把公网地址回填到这里 -->
+                <!-- 内置反向代理：用飞牛系统证书把应用以 HTTPS 暴露到外网 -->
                 <div class="gwa-card">
-                    <div class="gwa-card-title">公网访问（自行反向代理）</div>
+                    <div class="gwa-card-title">内置反向代理</div>
+                    <div class="gwa-hint" style="line-height:1.9;">
+                        使用飞牛系统已签发的证书，把应用以 HTTPS 暴露到外网，无需另装 Nginx / Lucky / frp。
+                        启动后，收集与分享链接会自动使用反代域名。
+                    </div>
+                    <div class="gwa-form-grid">
+                        <div class="gwa-field">
+                            <div class="gwa-label">域名</div>
+                            <select class="form-select" id="rpDomainSelect">
+                                <option value="">加载中...</option>
+                            </select>
+                            <div class="gwa-hint" id="rpCertHint">列出飞牛系统里已签发证书的域名；为空请先在飞牛「证书」中申请，再点「刷新证书」。</div>
+                        </div>
+                        <div class="gwa-field">
+                            <div class="gwa-label">HTTPS 端口</div>
+                            <div class="gwa-inline">
+                                <input type="number" class="form-input" id="rpPortInput" value="{{ config.port or 7786 }}" min="1" max="65535">
+                                <span class="port-status port-status-checking" id="rpPortStatus">
+                                    <span class="port-status-dot"></span>
+                                    <span class="port-status-text" id="rpPortStatusText">检测中...</span>
+                                </span>
+                            </div>
+                            <div class="port-suggest" id="rpPortSuggest" style="display:none;">
+                                <span class="port-suggest-text">端口被占用，试试：</span>
+                                <button type="button" class="port-suggest-btn" id="rpSuggestBtn1"></button>
+                                <button type="button" class="port-suggest-btn" id="rpSuggestBtn2"></button>
+                            </div>
+                            <div class="gwa-hint">路由器需把该端口转发到 NAS 的内网 IP，外网才能访问。</div>
+                        </div>
+                    </div>
+                    <div class="gwa-row" style="margin-top:2px;">
+                        <button class="btn btn-primary btn-sm" id="rpStartBtn" onclick="rpStart()">启动</button>
+                        <button class="btn btn-danger btn-sm" id="rpStopBtn" onclick="rpStop()" style="display:none;">停止</button>
+                        <button class="btn btn-default btn-sm" onclick="rpRefreshCerts()">刷新证书</button>
+                    </div>
+                    <div class="gwa-kv" style="margin-top:12px;">
+                        <span class="k">运行状态</span>
+                        <span class="v">
+                            <span class="status-stopped" id="rpStatusText">
+                                <span class="status-dot"></span>未启动
+                            </span>
+                        </span>
+                    </div>
+                    <div class="gwa-kv">
+                        <span class="k">公网地址</span>
+                        <span class="v">
+                            <div class="url-box" id="rpUrlBox" style="display:none;">
+                                <span id="rpUrlText">--</span>
+                                <button type="button" class="copy-btn" onclick="rpCopyUrl()">复制</button>
+                            </div>
+                            <span id="rpNoUrl" class="gwa-muted">启动后显示；可分享给外网用户</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 反代日志：排障用，随状态轮询自动刷新 -->
+                <div class="gwa-card" id="rpLogCard">
+                    <div class="gwa-card-title">反向代理日志</div>
+                    <div class="log-box" id="rpLogBox">
+                        <div class="log-line">[系统] 等待反向代理启动...</div>
+                    </div>
+                    <div class="gwa-row" style="margin-top:8px;">
+                        <button class="btn btn-default btn-sm" onclick="rpClearLogs()">清空日志</button>
+                    </div>
+                </div>
+
+                <!-- 公网访问：未用内置反代时，把自建反代的公网地址回填到这里 -->
+                <div class="gwa-card">
+                    <div class="gwa-card-title">公网访问地址（手动）</div>
                     <div class="gwa-hint" style="line-height:2;">
-                        应用不再内置反向代理，也不会读取飞牛系统的证书。需要外网访问时，请自行用飞牛系统、nginx、Lucky、frp 等做一层反向代理：
+                        未使用内置反代时（例如用 nginx、Lucky、frp 自行反代），可在这里回填完整公网地址：
                         <div style="margin-top:6px;">① 反代目标地址填上面「内网地址」</div>
                         <div>② 域名与 HTTPS 证书在反代那一侧配置</div>
-                        <div>③ 反代通了之后，把完整的公网地址填到下表单并保存——地址要写全、包含端口（例：https://file.example.com:8443；用 443/80 标准端口时可省略），分享与收集链接就会用这个地址</div>
+                        <div>③ 反代通了之后，把完整的公网地址填到下表单并保存——地址要写全、包含端口（例：https://file.example.com:8443；用 443/80 标准端口时可省略）</div>
+                        <div style="margin-top:6px;color:var(--gw-warning-text, #b45309);">内置反代运行期间，公网地址以反代域名为准，此设置暂不生效。</div>
                     </div>
                     <div class="gwa-form-grid">
                         <div class="gwa-field" style="grid-column:1 / -1;">
@@ -791,7 +860,7 @@ initFnOSTheme();
                         <h3>收集设置</h3>
                         <p>系统配置都在这里。管理员能看到全部设置卡片；普通用户进来只会看到「账号设置」和「我的默认设置」两块。下一节逐项讲。</p>
                         <h3>访问配置（仅管理员）</h3>
-                        <p>显示应用的内网访问地址（做反向代理时的上游目标），并可以把自行做好的反向代理公网地址填在这里。应用不再内置反向代理。最后一节详细讲。</p>
+                        <p>显示应用的内网访问地址（做反向代理时的上游目标）；可一键启动内置反向代理（读取飞牛证书，HTTPS 暴露到外网），也可把自行做好的反向代理公网地址填在这里。最后一节详细讲。</p>
                         <h3>实时日志（仅管理员）</h3>
                         <p>记录谁在什么时候登录、建了/删了哪个链接、传了什么、下载了什么、改了哪些设置，可按分类和关键字筛选。</p>
                         <h3>查看文件 / 应用信息（仅管理员）</h3>
@@ -868,22 +937,33 @@ initFnOSTheme();
 
                         <div id="doc-reverse">
                             <h2>十、想让外面的人也能访问：访问配置</h2>
-                            <p>默认情况下，应用只在内网能访问，外面网络进不来。应用本身<b>不再内置反向代理</b>，需要你用现成的工具自行做一层反向代理，再把公网地址回填到「访问配置」页。这样分享出去的收集链接、分享链接就会使用公网地址。这个页面只对管理员开放。</p>
-                            <div class="doc-note"><b>从旧版本升级上来要注意</b>：2.5.0 起内置反向代理整块下线，应用不再监听 HTTPS 端口、也不再读取飞牛系统的证书。之前靠内置反代访问的域名会失效，需要你自己在 Nginx / Lucky / 路由器等处重新配一遍，然后把公网地址回填到本页。</div>
+                            <p>默认情况下，应用只在内网能访问，外面网络进不来。需要外网访问时，可以在「访问配置」页直接启动<b>内置反向代理</b>：读取飞牛系统已签发的证书，用应用自己的端口以 HTTPS 暴露出去，不用另装 Nginx / Lucky / frp。也可以继续用外部工具自行反代。这个页面只对管理员开放。</p>
                             <div class="doc-note">
                                 <ul>
-                                    <li>页面只展示应用的访问地址，它就是你反代的「上游/目标」</li>
-                                    <li>域名解析、HTTPS 证书、端口转发都在你自己的反代工具里配</li>
-                                    <li>回填公网地址后，链接里显示的地址自动换成公网地址</li>
+                                    <li><b>内置反向代理</b>：适合已经在飞牛「证书」里申请过域名证书的用户，选域名、填端口、点启动即可</li>
+                                    <li><b>自行反向代理</b>：适合已有 Nginx / Lucky / frp 等环境，或需要更复杂的转发规则</li>
+                                    <li>两种方式二选一即可；内置反代运行期间，公网地址以反代域名为准</li>
                                 </ul>
                             </div>
-                            <h3>第 1 步：复制应用的访问地址</h3>
-                            <p>左侧点「访问配置」，最上面「应用访问地址」卡片显示的是 <code>http://NAS的IP:应用端口/</code>，比如 <code>http://192.168.1.10:5557/</code>，点右侧按钮一键复制。反代里的「目标地址/上游地址」就填它。</p>
-                            <h3>第 2 步：自行做反向代理</h3>
+
+                            <h3>方式一：内置反向代理（推荐）</h3>
+                            <h4>第 1 步：确认飞牛证书</h4>
+                            <p>先在飞牛系统「证书」中申请并应用域名证书（例如 <code>file.example.com</code>）。回到「访问配置」页，域名下拉框会列出所有可用证书；如果为空，点「刷新证书」。</p>
+                            <div class="doc-note doc-warn">证书私钥默认只有 <code>www-data</code> 组可读。安装包已在 <code>config/privilege</code> 配置 <code>join-groups: ["www-data"]</code>；如果是手动部署，请确认应用运行用户已加入该组，否则启动时会提示「无权读取证书文件」。</div>
+                            <h4>第 2 步：选择域名与端口</h4>
+                            <p>选好域名，填写 HTTPS 端口（默认 <code>7786</code>，可自定义）。页面会自动检测端口是否被占用，被占用时会给出可用端口建议。注意不要使用飞牛系统已占用的 80 / 443 / 8080。</p>
+                            <h4>第 3 步：启动并做端口转发</h4>
+                            <p>点「启动」，运行状态变为「运行中」，下方会显示公网地址，例如 <code>https://file.example.com:7786</code>。在路由器上把该端口转发到 NAS 的内网 IP，外网即可访问。启动后，收集与分享链接会自动使用这个地址。</p>
+                            <div class="doc-note">NAS 重启后，应用会按上次保存的配置自动恢复反代；证书续期后也会自动按域名解析最新可读的证书路径。运行日志在「反向代理日志」卡片中查看。</div>
+
+                            <h3>方式二：自行反向代理</h3>
+                            <h4>第 1 步：复制应用的访问地址</h4>
+                            <p>「应用访问地址」卡片显示的是 <code>http://NAS的IP:应用端口/</code>，比如 <code>http://192.168.1.10:5557/</code>，点右侧按钮一键复制。反代里的「目标地址/上游地址」就填它。</p>
+                            <h4>第 2 步：自行做反向代理</h4>
                             <p>用你顺手的任意方式把服务暴露出去都可以，例如 NAS 上已装的 Nginx、路由器/OpenWrt 的反代插件、Lucky、云服务器上的 Nginx，或者 frp 之类的内网穿透工具。三个要点：</p>
                             <ol>
                                 <li><b>上游填内网地址</b>：第 1 步复制的地址，IP 和端口别写错；</li>
-                                <li><b>域名和证书在反代侧配</b>：要走 HTTPS 就在反代工具里配好证书，本应用不参与证书管理；</li>
+                                <li><b>域名和证书在反代侧配</b>：要走 HTTPS 就在反代工具里配好证书；</li>
                                 <li><b>原样转发请求</b>：不要剥掉 Host 头，也不要改写路径前缀。</li>
                             </ol>
                             <h4>Nginx 写法参考</h4>
@@ -907,8 +987,8 @@ initFnOSTheme();
                             <p>用 Lucky、群晖反代或云服务器反代时思路一样：目标填内网地址、保留 Host 头、把上传体积上限调大（本应用单文件最大 64 GB）。</p>
                             <div class="doc-note doc-warn">不要把应用挂在子路径下（例如 <code>https://example.com/files/</code>）。应用按根路径设计，子路径会导致页面、接口和上传都打不开，请用独立域名或独立端口。</div>
                             <div class="doc-note doc-warn">如果 NAS 没有公网 IP（运营商的“大内网”），只配反代也连不进来，还需要做内网穿透，或者在路由器上开端口转发并向运营商申请公网 IP。</div>
-                            <h3>第 3 步：把公网地址填回来</h3>
-                            <p>反代配通、在外网用手机流量能打开之后，回到「访问配置」页，在下方「公网访问」卡片里填入完整的公网地址——要写全、包含端口，例如 <code>https://file.example.com:8443</code>（反代用 443 或 80 标准端口时端口可省略），点保存。地址必须以 <code>http://</code> 或 <code>https://</code> 开头。</p>
+                            <h4>第 3 步：把公网地址填回来</h4>
+                            <p>反代配通、在外网用手机流量能打开之后，回到「访问配置」页，在「公网访问地址（手动）」卡片里填入完整的公网地址——要写全、包含端口，例如 <code>https://file.example.com:8443</code>（反代用 443 或 80 标准端口时端口可省略），点保存。地址必须以 <code>http://</code> 或 <code>https://</code> 开头。</p>
                             <p>保存后，收集链接和分享链接里的域名就会换成这个公网地址，发给别人的就是外网可打开链接。公网地址只在「访问配置」这一处维护，「收集设置」里没有重复入口。</p>
                             <div class="doc-note doc-warn">这里填的只是「链接里显示的域名」，不会帮你做端口转发。外网能不能访问，取决于你的反向代理和网络环境，与这里填不填无关。</div>
                             <div class="doc-note doc-ok">只在内网（家里、办公室）用，就完全不用管这一章：不填公网地址时，链接自动使用内网地址。</div>
@@ -958,6 +1038,9 @@ function switchSection(name) {
 
     // 集成管理面板：按需初始化对应 Tab 模块（懒加载）
     if (window.GW && GW.ensureSection) GW.ensureSection(name);
+
+    // 访问配置：首次进入时加载证书/反代状态，并启动区块内轮询
+    if (name === 'access') ensureRProxyInit();
 
     // 切换 Tab 时统一清理浮动层（用户反馈：弹窗开着切 Tab 会残留）
     if (window.GW) {
@@ -1086,6 +1169,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 更新检查属管理功能，仅飞牛管理员才加载
     if (IS_FN_ADMIN) {
         initUpdateCheck();
+        // 反代可能已在运行：提前同步一次状态，确保公网地址输入框正确禁用
+        rpLoadStatus();
     }
     updateThemeIcon(document.documentElement.getAttribute('data-theme') || 'light');
 
@@ -1097,15 +1182,447 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ============================================================
+// 访问配置：内置反向代理
+// ============================================================
+let rpInited = false;
+let rpRunning = false;
+let rpWasRunning = false;
+let rpCurrentDomain = '';
+let rpRunningPort = 0;
+let rpPortTimer = null;
+let rpPollTimer = null;
+let rpLastLogSig = '';
+let rpUiLocked = false;
+let rpUiLockTimer = null;
+
+function rpApi(suffix) {
+    return apiPath('/api' + suffix);
+}
+
+function rpLockUI(seconds) {
+    rpUiLocked = true;
+    if (rpUiLockTimer) clearTimeout(rpUiLockTimer);
+    rpUiLockTimer = setTimeout(() => { rpUiLocked = false; }, seconds * 1000);
+}
+
+function ensureRProxyInit() {
+    if (!IS_FN_ADMIN) return;
+    if (rpInited) {
+        // 再次进入区块时立即刷新一次，避免等待轮询周期
+        rpLoadStatus();
+        rpLoadLogs();
+        return;
+    }
+    rpInited = true;
+    rpLoadCerts();
+    rpLoadStatus();
+    rpLoadLogs();
+    rpInitPortCheck();
+    if (rpPollTimer) clearInterval(rpPollTimer);
+    rpPollTimer = setInterval(() => {
+        // 只在本区块可见时轮询，避免后台无谓请求
+        const section = document.getElementById('section-access');
+        if (!section || !section.classList.contains('active')) return;
+        rpLoadStatus();
+        rpLoadLogs();
+    }, 4000);
+}
+
+// 证书列表
+async function rpLoadCerts() {
+    const select = document.getElementById('rpDomainSelect');
+    const hint = document.getElementById('rpCertHint');
+    if (!select) return;
+    try {
+        const res = await fetch(rpApi('/certs')).then(r => r.json());
+        const seen = new Set();
+        select.innerHTML = '';
+        (res.certs || []).forEach(cert => {
+            const sans = (cert.sans && cert.sans.length) ? cert.sans : [cert.domain];
+            sans.forEach(san => {
+                if (!san || seen.has(san)) return;
+                seen.add(san);
+                const opt = document.createElement('option');
+                opt.value = san;
+                const marks = [];
+                if (cert.expired) marks.push('已过期');
+                if (cert.readable === false) marks.push('证书不可读');
+                opt.textContent = san + (marks.length ? '（' + marks.join('，') + '）' : '');
+                opt.dataset.readable = cert.readable === false ? '0' : '1';
+                opt.dataset.error = cert.error || '';
+                select.appendChild(opt);
+            });
+        });
+        if (!seen.size) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '暂无可用证书，请先在飞牛系统中申请';
+            select.appendChild(opt);
+            if (hint) hint.textContent = '未找到飞牛系统证书。请先在飞牛「证书」中申请并应用证书，再点「刷新证书」。';
+        } else {
+            if (rpCurrentDomain && seen.has(rpCurrentDomain)) select.value = rpCurrentDomain;
+            rpUpdateCertHint();
+        }
+        select.onchange = rpUpdateCertHint;
+    } catch (e) {
+        console.error('加载证书失败', e);
+        if (hint) hint.textContent = '证书列表加载失败，请稍后重试';
+    }
+}
+
+function rpUpdateCertHint() {
+    const select = document.getElementById('rpDomainSelect');
+    const hint = document.getElementById('rpCertHint');
+    if (!select || !hint) return;
+    const opt = select.options[select.selectedIndex];
+    if (!opt || !opt.value) {
+        hint.textContent = '未找到飞牛系统证书。请先在飞牛「证书」中申请并应用证书，再点「刷新证书」。';
+        hint.style.color = '';
+        return;
+    }
+    if (opt.dataset.readable === '0') {
+        hint.textContent = opt.dataset.error || '证书文件不可读，请检查应用用户是否已加入 www-data 组。';
+        hint.style.color = 'var(--gw-danger, #dc2626)';
+    } else {
+        hint.textContent = '启动后会用该域名与证书提供 HTTPS 访问。';
+        hint.style.color = '';
+    }
+}
+
+async function rpRefreshCerts() {
+    await rpLoadCerts();
+    if (window.GW && GW.toast) GW.toast('证书列表已刷新', 'success');
+}
+
+// 端口检测
+function rpInitPortCheck() {
+    const input = document.getElementById('rpPortInput');
+    if (!input) return;
+
+    input.addEventListener('input', function() {
+        if (rpRunning) return;
+        if (rpPortTimer) clearTimeout(rpPortTimer);
+        rpSetPortStatus('checking', '检测中...');
+        rpPortTimer = setTimeout(() => {
+            const port = parseInt(input.value, 10);
+            if (port > 0 && port <= 65535) rpCheckPort(port);
+            else rpSetPortStatus('invalid', '端口无效');
+        }, 300);
+    });
+
+    [1, 2].forEach(n => {
+        const btn = document.getElementById('rpSuggestBtn' + n);
+        if (btn) btn.addEventListener('click', function() {
+            if (rpRunning) return;
+            const port = parseInt(this.textContent, 10);
+            input.value = port;
+            rpCheckPort(port);
+        });
+    });
+
+    setTimeout(() => {
+        const port = parseInt(input.value, 10);
+        if (!rpRunning && port > 0 && port <= 65535) rpCheckPort(port);
+    }, 500);
+}
+
+async function rpCheckPort(port) {
+    if (rpRunning) {
+        rpSetPortStatus('available', '反代运行中');
+        rpHideSuggest();
+        return;
+    }
+    try {
+        const res = await fetch(rpApi('/check-port?port=' + port)).then(r => r.json());
+        if (res.available) {
+            rpSetPortStatus('available', '端口可用');
+            rpHideSuggest();
+        } else {
+            rpSetPortStatus('unavailable', res.message || '端口被占用');
+            if (res.suggested_port) rpShowSuggest(res.suggested_port);
+            else rpHideSuggest();
+        }
+    } catch (e) {
+        rpSetPortStatus('unknown', '检测失败');
+        rpHideSuggest();
+    }
+}
+
+function rpSetPortStatus(status, text) {
+    const statusEl = document.getElementById('rpPortStatus');
+    const textEl = document.getElementById('rpPortStatusText');
+    if (!statusEl || !textEl) return;
+    statusEl.className = 'port-status port-status-' + status;
+    textEl.textContent = text;
+}
+
+function rpShowSuggest(suggestedPort) {
+    const el = document.getElementById('rpPortSuggest');
+    const btn1 = document.getElementById('rpSuggestBtn1');
+    const btn2 = document.getElementById('rpSuggestBtn2');
+    if (!el) return;
+    el.style.display = 'flex';
+    if (btn1) { btn1.textContent = suggestedPort; btn1.style.display = 'inline-block'; }
+    if (btn2) { btn2.textContent = suggestedPort + 1; btn2.style.display = 'inline-block'; }
+}
+
+function rpHideSuggest() {
+    const el = document.getElementById('rpPortSuggest');
+    if (el) el.style.display = 'none';
+}
+
+// 状态
+async function rpLoadStatus() {
+    if (rpUiLocked) return;
+    try {
+        const res = await fetch(rpApi('/status')).then(r => r.json());
+        if (!res || res.message) return;
+        const wasRunning = rpRunning;
+        rpRunning = !!res.running;
+        if (res.domain) rpCurrentDomain = res.domain;
+        if (res.port) rpRunningPort = res.port;
+        rpUpdateUI();
+        if (wasRunning !== rpRunning) {
+            rpLastLogSig = '';
+            rpLoadLogs();
+        }
+    } catch (e) {
+        // 反代未启动或模块异常时静默，避免打断页面
+    }
+}
+
+function rpUpdateUI() {
+    const statusText = document.getElementById('rpStatusText');
+    const startBtn = document.getElementById('rpStartBtn');
+    const stopBtn = document.getElementById('rpStopBtn');
+    const urlBox = document.getElementById('rpUrlBox');
+    const noUrl = document.getElementById('rpNoUrl');
+    const portInput = document.getElementById('rpPortInput');
+    const pubInput = document.getElementById('publicUrlInput');
+    const pubBtn = document.getElementById('publicUrlBtn');
+    if (!statusText || !startBtn || !stopBtn) return;
+
+    if (rpRunning) {
+        const port = rpRunningPort || rpCurrentPortValue();
+        if (portInput) { portInput.value = port; portInput.disabled = true; }
+        statusText.className = 'status-running';
+        statusText.innerHTML = '<span class="status-dot"></span>运行中';
+        startBtn.style.display = 'none';
+        stopBtn.style.display = 'inline-flex';
+        if (urlBox) urlBox.style.display = 'flex';
+        if (noUrl) noUrl.style.display = 'none';
+        rpSetPortStatus('available', '反代运行中');
+        rpHideSuggest();
+
+        const url = 'https://' + rpCurrentDomain + (port === 443 ? '' : ':' + port);
+        const urlText = document.getElementById('rpUrlText');
+        if (urlText) urlText.textContent = url;
+
+        // 反代接管公网地址：输入框只读并展示当前反代地址
+        if (pubInput) { pubInput.value = url; pubInput.disabled = true; }
+        if (pubBtn) pubBtn.disabled = true;
+        setPublicUrlHint('内置反向代理运行中，公网地址由反代域名接管；停止反代后可手动修改。');
+    } else {
+        if (portInput) portInput.disabled = false;
+        statusText.className = 'status-stopped';
+        statusText.innerHTML = '<span class="status-dot"></span>未启动';
+        startBtn.style.display = 'inline-flex';
+        stopBtn.style.display = 'none';
+        if (urlBox) urlBox.style.display = 'none';
+        if (noUrl) noUrl.style.display = 'inline';
+        if (pubInput) pubInput.disabled = false;
+        if (pubBtn) pubBtn.disabled = false;
+
+        // 刚停止：恢复手动填写的公网地址
+        if (rpWasRunning) {
+            rpWasRunning = false;
+            fetch(rpApi('/access')).then(r => r.json()).then(res => {
+                if (pubInput && !rpRunning) pubInput.value = res.public_url || '';
+                setPublicUrlHint('留空表示不使用固定公网地址，收集与分享链接会按当前访问的域名生成（内网访问时即内网地址）');
+            }).catch(() => {});
+        }
+    }
+    rpWasRunning = rpRunning;
+}
+
+function rpCurrentPortValue() {
+    const input = document.getElementById('rpPortInput');
+    const port = input ? parseInt(input.value, 10) : 0;
+    return port > 0 && port <= 65535 ? port : 7786;
+}
+
+// 启动 / 停止
+async function rpStart() {
+    const select = document.getElementById('rpDomainSelect');
+    const domain = select ? select.value : '';
+    const port = rpCurrentPortValue();
+
+    if (!domain) { if (window.GW && GW.toast) GW.toast('请选择域名', 'error'); return; }
+    if (!port || port < 1 || port > 65535) {
+        if (window.GW && GW.toast) GW.toast('请输入有效的端口号', 'error');
+        return;
+    }
+
+    const startBtn = document.getElementById('rpStartBtn');
+    if (startBtn) { startBtn.disabled = true; startBtn.textContent = '启动中...'; }
+    rpSetPortStatus('checking', '启动中...');
+
+    try {
+        const res = await fetch(rpApi('/start'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+            body: JSON.stringify({ domain: domain, port: port })
+        }).then(r => r.json());
+
+        if (res.success) {
+            rpRunning = true;
+            rpCurrentDomain = domain;
+            rpRunningPort = port;
+            rpLockUI(8);
+            rpUpdateUI();
+            rpLastLogSig = '';
+            rpLoadStatus();
+            rpLoadLogs();
+            if (window.GW && GW.toast) GW.toast('反向代理已启动', 'success');
+        } else {
+            const msg = res.message || '未知错误';
+            rpSetPortStatus('unavailable', msg);
+            if (window.GW && GW.toast) GW.toast('启动失败：' + msg, 'error');
+            rpCheckPort(port);
+        }
+    } catch (e) {
+        rpSetPortStatus('unknown', '请求失败');
+        if (window.GW && GW.toast) GW.toast('启动请求失败', 'error');
+    } finally {
+        if (startBtn) { startBtn.disabled = false; startBtn.textContent = '启动'; }
+    }
+}
+
+async function rpStop() {
+    if (!confirm('确定停止反向代理？停止后外网将无法通过该域名访问。')) return;
+    try {
+        const res = await fetch(rpApi('/stop'), {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN }
+        }).then(r => r.json());
+        if (res.success) {
+            rpRunning = false;
+            rpWasRunning = true;
+            rpLockUI(8);
+            rpUpdateUI();
+            rpLastLogSig = '';
+            rpLoadLogs();
+            if (window.GW && GW.toast) GW.toast('反向代理已停止', 'success');
+            setTimeout(() => {
+                const port = rpCurrentPortValue();
+                if (port) rpCheckPort(port);
+            }, 1500);
+        } else {
+            if (window.GW && GW.toast) GW.toast(res.message || '停止失败', 'error');
+        }
+    } catch (e) {
+        console.error('停止反代失败', e);
+    }
+}
+
+// 日志
+async function rpLoadLogs() {
+    const box = document.getElementById('rpLogBox');
+    if (!box) return;
+    try {
+        const res = await fetch(rpApi('/logs?limit=50')).then(r => r.json());
+        const logs = res.logs || [];
+        const sig = logs.length ? ((logs[logs.length - 1].time || '') + '|' + (logs[logs.length - 1].msg || '')) : 'empty';
+        if (sig === rpLastLogSig) return;
+        rpLastLogSig = sig;
+
+        box.innerHTML = '';
+        if (!logs.length) {
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.textContent = rpRunning ? '[系统] 反向代理运行中...' : '[系统] 等待反向代理启动...';
+            box.appendChild(line);
+            return;
+        }
+        logs.forEach(entry => {
+            const line = document.createElement('div');
+            const level = (entry.level || 'info').toLowerCase();
+            const allowed = ['info', 'error', 'success', 'warn', 'debug'];
+            line.className = 'log-line log-' + (allowed.indexOf(level) >= 0 ? level : 'info');
+            const time = entry.time || '';
+            const msg = entry.msg || '';
+            line.textContent = time ? '[' + time + '] ' + msg : msg;
+            box.appendChild(line);
+        });
+        box.scrollTop = box.scrollHeight;
+    } catch (e) {
+        // 静默
+    }
+}
+
+async function rpClearLogs() {
+    try {
+        await fetch(rpApi('/logs/clear'), {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN }
+        });
+        rpLastLogSig = '';
+        rpLoadLogs();
+    } catch (e) {
+        console.error('清空反代日志失败', e);
+    }
+}
+
+// 复制文本：优先 navigator.clipboard，失败时回退 textarea + execCommand。
+// 飞牛 WebView / 非 HTTPS 环境下 clipboard API 可能不可用，必须有兜底，
+// 否则点击复制会静默失效（无提示、无动作）。
+function copyTextSafe(text, okMsg) {
+    function fallback() {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (window.GW && GW.toast) {
+                GW.toast(ok ? (okMsg || '已复制') : '复制失败，请手动复制', ok ? 'success' : 'error');
+            }
+            return ok;
+        } catch (e) {
+            if (window.GW && GW.toast) GW.toast('复制失败，请手动复制', 'error');
+            return false;
+        }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            if (window.GW && GW.toast) GW.toast(okMsg || '已复制', 'success');
+        }).catch(fallback);
+        return;
+    }
+    fallback();
+}
+
+function rpCopyUrl() {
+    const el = document.getElementById('rpUrlText');
+    const url = ((el && el.textContent) || '').trim();
+    if (!url || url === '--') return;
+    copyTextSafe(url, '公网地址已复制');
+}
+
+// ============================================================
 // 访问配置：复制内网地址 / 保存公网地址
 // ============================================================
 function copyLocalUrl() {
     const el = document.getElementById('localUrlText');
     const url = ((el && el.textContent) || '').trim();
     if (!url) return;
-    navigator.clipboard.writeText(url).then(() => {
-        if (window.GW && GW.toast) GW.toast('内网地址已复制', 'success');
-    }).catch(() => {});
+    copyTextSafe(url, '内网地址已复制');
 }
 
 function setPublicUrlHint(text, isError) {

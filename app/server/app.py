@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.5.1"
+VERSION = "2.6.0"
 
 # 模板目录指向 app/server/templates
 _TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
@@ -193,6 +193,17 @@ except Exception as e:
     print(f"[file_collector] Gateway Admin API 模块加载失败（应用仍可正常运行）: {e}")
     import traceback as _tb2
     _tb2.print_exc()
+
+# 内置反向代理引擎（Go 子进程 fc-rproxy）
+# 与 gateway_api 共用同一个 GoRProxyManager 单例；模块缺失或非 Linux 环境下
+# 仅反代不可用，应用本身仍可正常运行。
+RPROXY_PM = None
+try:
+    import rproxy_manager
+    RPROXY_PM = rproxy_manager.GoRProxyManager()
+    print("[file_collector] 内置反向代理模块已加载")
+except Exception as e:
+    print(f"[file_collector] 内置反向代理模块加载失败（应用仍可正常运行）: {e}")
 
 # 预编译常用模板到 Jinja2 缓存，避免首次访问时的 I/O 和编译延迟
 _PRECOMPILE_TEMPLATES = [
@@ -2908,14 +2919,24 @@ def _resolve_public_url(user_id=None):
     """
     解析当前生效的公网地址。
 
-    公网地址只有一个来源：管理员在「访问配置」页填写的 settings.public_url
-    （老后台同名字段已下线，避免多处配置互相覆盖）。未设置时返回空，
-    前端回退到 window.location.origin。
+    优先级：
+    1. 内置反向代理运行中 → 使用反代域名（反代接管公网入口）
+    2. 管理员在「访问配置」页填写的 settings.public_url
+       （老后台同名字段已下线，避免多处配置互相覆盖）
+    3. 空（前端回退到 window.location.origin）
 
     这里直接读数据库、不走 get_setting 的 30 秒进程内缓存：多 worker 部署时，
     某个 worker 保存后其它 worker 仍在缓存期内会继续生成旧地址的链接。
     保留 user_id 形参是为了兼容既有调用点；公网地址不再按用户区分。
     """
+    try:
+        if RPROXY_PM is not None:
+            rp_public = RPROXY_PM.get_public_url()
+            if rp_public:
+                return rp_public
+    except Exception:
+        pass
+
     try:
         conn = get_db()
         try:
@@ -10673,6 +10694,33 @@ if __name__ == '__main__':
         # 启动时按需修复不匹配的 stored_path（如管理员修改了上传路径后重启）
         _auto_migrate_on_startup()
         start_bg_scanner(interval=30)
+
+    # 内置反代自动恢复：NAS 重启后用保存的配置自动重启反代。
+    # 用文件锁确保多 worker 场景下只有一个进程执行恢复。
+    if RPROXY_PM is not None:
+        import fcntl
+        lock_path = os.path.join(DATA_DIR, '.rproxy_recover.lock')
+        try:
+            lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
+            # 非阻塞获取排他锁，只有一个进程能成功
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            got_lock = True
+        except (IOError, OSError):
+            got_lock = False
+
+        if got_lock:
+            import threading
+
+            def _delayed_auto_recover():
+                time.sleep(3)  # 等待 Flask 完全初始化
+                try:
+                    if RPROXY_PM.is_available():
+                        RPROXY_PM.auto_recover()
+                except Exception as e:
+                    logger.warning(f'反代自动恢复异常: {e}')
+
+            t = threading.Thread(target=_delayed_auto_recover, daemon=True)
+            t.start()
 
     options = {
         'bind': f'0.0.0.0:{PORT}',

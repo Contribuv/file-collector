@@ -232,6 +232,20 @@
     color: var(--gw-accent);
 }
 
+/* 公网访问卡片：手动配置的折叠标题（内置反代运行时收起） */
+.gwa-manual-summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gw-text-secondary);
+    padding: 8px 0;
+    user-select: none;
+}
+
+.gwa-manual-summary:hover {
+    color: var(--gw-text-primary);
+}
+
 /* ---- 快捷操作（信息面板）：图标直达格，auto-fit 自动分配每行个数 ---- */
 .gwa-quick-grid {
     display: grid;

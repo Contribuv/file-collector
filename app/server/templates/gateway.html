@@ -502,27 +502,52 @@ initFnOSTheme();
                     </div>
                 </div>
 
-                <!-- 公网访问：未用内置反代时，把自建反代的公网地址回填到这里 -->
-                <div class="gwa-card">
-                    <div class="gwa-card-title">公网访问地址（手动）</div>
-                    <div class="gwa-hint" style="line-height:2;">
-                        未使用内置反代时（例如用 nginx、Lucky、frp 自行反代），可在这里回填完整公网地址：
-                        <div style="margin-top:6px;">① 反代目标地址填上面「内网地址」</div>
-                        <div>② 域名与 HTTPS 证书在反代那一侧配置</div>
-                        <div>③ 反代通了之后，把完整的公网地址填到下表单并保存——地址要写全、包含端口（例：https://file.example.com:8443；用 443/80 标准端口时可省略）</div>
-                        <div style="margin-top:6px;color:var(--gw-warning-text, #b45309);">内置反代运行期间，公网地址以反代域名为准，此设置暂不生效。</div>
+                <!-- 公网访问：内置反代运行时由反代接管，停止后回到手动配置 -->
+                <div class="gwa-card" id="publicUrlCard">
+                    <div class="gwa-card-title">
+                        公网访问地址
+                        <span class="gwa-badge gwa-badge-accent" id="publicUrlTakenOverBadge" style="display:none;margin-left:8px;">内置反代接管中</span>
                     </div>
-                    <div class="gwa-form-grid">
-                        <div class="gwa-field" style="grid-column:1 / -1;">
-                            <div class="gwa-label">公网地址</div>
-                            <div class="gwa-inline">
-                                <input type="text" class="form-input" id="publicUrlInput" placeholder="https://file.example.com:8443"
-                                       value="{{ public_url or '' }}">
-                                <button class="btn btn-primary btn-sm" id="publicUrlBtn" onclick="savePublicUrl()">保存</button>
-                            </div>
-                            <div class="gwa-hint" id="publicUrlHint">留空表示不使用固定公网地址，收集与分享链接会按当前访问的域名生成（内网访问时即内网地址）</div>
+
+                    <!-- 接管态：仅在内置反代运行时显示 -->
+                    <div id="publicUrlTakenOver" style="display:none;">
+                        <div class="gwa-hint" style="line-height:2;">
+                            内置反向代理运行中，公网地址由反代域名接管；收集与分享链接会自动使用下面的地址。
+                        </div>
+                        <div class="url-box" style="margin-top:8px;">
+                            <span id="publicUrlTakenOverText">--</span>
+                            <button type="button" class="copy-btn" onclick="copyPublicUrlTakenOver()">复制</button>
+                        </div>
+                        <div class="gwa-row" style="margin-top:10px;">
+                            <a class="btn btn-primary btn-sm" id="publicHomeBtn" href="#" target="_blank" rel="noopener noreferrer">打开公网首页 ↗</a>
+                            <a class="btn btn-default btn-sm" id="publicAdminBtn" href="#" target="_blank" rel="noopener noreferrer">打开公网后台 ↗</a>
+                        </div>
+                        <div class="gwa-hint" style="margin-top:8px;">
+                            公网后台为 <code>/admin/login</code>；管理面板 <code>/gateway/</code> 仅经飞牛统一网关访问，公网仍返回 404。
                         </div>
                     </div>
+
+                    <!-- 手动配置：内置反代停止后生效 -->
+                    <details id="publicUrlManual" open>
+                        <summary class="gwa-manual-summary">手动配置（停止内置反代后生效）</summary>
+                        <div class="gwa-hint" style="line-height:2;margin-top:10px;">
+                            未使用内置反代时（例如用 nginx、Lucky、frp 自行反代），可在这里回填完整公网地址：
+                            <div style="margin-top:6px;">① 反代目标地址填上面「内网地址」</div>
+                            <div>② 域名与 HTTPS 证书在反代那一侧配置</div>
+                            <div>③ 反代通了之后，把完整的公网地址填到下方表单并保存——地址要写全、包含端口（例：https://file.example.com:8443；用 443/80 标准端口时可省略）</div>
+                        </div>
+                        <div class="gwa-form-grid">
+                            <div class="gwa-field" style="grid-column:1 / -1;">
+                                <div class="gwa-label">公网地址</div>
+                                <div class="gwa-inline">
+                                    <input type="text" class="form-input" id="publicUrlInput" placeholder="https://file.example.com:8443"
+                                           value="{{ public_url or '' }}">
+                                    <button class="btn btn-primary btn-sm" id="publicUrlBtn" onclick="savePublicUrl()">保存</button>
+                                </div>
+                                <div class="gwa-hint" id="publicUrlHint">留空表示不使用固定公网地址，收集与分享链接会按当前访问的域名生成（内网访问时即内网地址）</div>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </div>
 
@@ -988,7 +1013,7 @@ initFnOSTheme();
                             <div class="doc-note doc-warn">不要把应用挂在子路径下（例如 <code>https://example.com/files/</code>）。应用按根路径设计，子路径会导致页面、接口和上传都打不开，请用独立域名或独立端口。</div>
                             <div class="doc-note doc-warn">如果 NAS 没有公网 IP（运营商的“大内网”），只配反代也连不进来，还需要做内网穿透，或者在路由器上开端口转发并向运营商申请公网 IP。</div>
                             <h4>第 3 步：把公网地址填回来</h4>
-                            <p>反代配通、在外网用手机流量能打开之后，回到「访问配置」页，在「公网访问地址（手动）」卡片里填入完整的公网地址——要写全、包含端口，例如 <code>https://file.example.com:8443</code>（反代用 443 或 80 标准端口时端口可省略），点保存。地址必须以 <code>http://</code> 或 <code>https://</code> 开头。</p>
+                            <p>反代配通、在外网用手机流量能打开之后，回到「访问配置」页，在「公网访问地址」卡片的手动配置里填入完整的公网地址——要写全、包含端口，例如 <code>https://file.example.com:8443</code>（反代用 443 或 80 标准端口时端口可省略），点保存。地址必须以 <code>http://</code> 或 <code>https://</code> 开头。使用内置反代时无需手动填写，运行时该区域会自动进入接管态。</p>
                             <p>保存后，收集链接和分享链接里的域名就会换成这个公网地址，发给别人的就是外网可打开链接。公网地址只在「访问配置」这一处维护，「收集设置」里没有重复入口。</p>
                             <div class="doc-note doc-warn">这里填的只是「链接里显示的域名」，不会帮你做端口转发。外网能不能访问，取决于你的反向代理和网络环境，与这里填不填无关。</div>
                             <div class="doc-note doc-ok">只在内网（家里、办公室）用，就完全不用管这一章：不填公网地址时，链接自动使用内网地址。</div>
@@ -1400,7 +1425,15 @@ function rpUpdateUI() {
     const portInput = document.getElementById('rpPortInput');
     const pubInput = document.getElementById('publicUrlInput');
     const pubBtn = document.getElementById('publicUrlBtn');
+    const takeover = document.getElementById('publicUrlTakenOver');
+    const takeoverBadge = document.getElementById('publicUrlTakenOverBadge');
+    const takeoverText = document.getElementById('publicUrlTakenOverText');
+    const homeBtn = document.getElementById('publicHomeBtn');
+    const adminBtn = document.getElementById('publicAdminBtn');
+    const manualDetails = document.getElementById('publicUrlManual');
     if (!statusText || !startBtn || !stopBtn) return;
+    // 记录切换前的状态：停止分支内部会改写 rpWasRunning，这里先留一份用于折叠判断
+    const wasRunning = rpWasRunning;
 
     if (rpRunning) {
         const port = rpRunningPort || rpCurrentPortValue();
@@ -1422,6 +1455,13 @@ function rpUpdateUI() {
         if (pubInput) { pubInput.value = url; pubInput.disabled = true; }
         if (pubBtn) pubBtn.disabled = true;
         setPublicUrlHint('内置反向代理运行中，公网地址由反代域名接管；停止反代后可手动修改。');
+
+        // 接管态：展示公网入口与跳转按钮
+        if (takeover) takeover.style.display = '';
+        if (takeoverBadge) takeoverBadge.style.display = 'inline-flex';
+        if (takeoverText) takeoverText.textContent = url;
+        if (homeBtn) homeBtn.href = url + '/';
+        if (adminBtn) adminBtn.href = url + '/admin/login';
     } else {
         if (portInput) portInput.disabled = false;
         statusText.className = 'status-stopped';
@@ -1432,6 +1472,8 @@ function rpUpdateUI() {
         if (noUrl) noUrl.style.display = 'inline';
         if (pubInput) pubInput.disabled = false;
         if (pubBtn) pubBtn.disabled = false;
+        if (takeover) takeover.style.display = 'none';
+        if (takeoverBadge) takeoverBadge.style.display = 'none';
 
         // 刚停止：恢复手动填写的公网地址
         if (rpWasRunning) {
@@ -1441,6 +1483,10 @@ function rpUpdateUI() {
                 setPublicUrlHint('留空表示不使用固定公网地址，收集与分享链接会按当前访问的域名生成（内网访问时即内网地址）');
             }).catch(() => {});
         }
+    }
+    // 状态切换时折叠/展开手动配置：反代运行时收起，停止后展开
+    if (manualDetails && wasRunning !== rpRunning) {
+        manualDetails.open = !rpRunning;
     }
     rpWasRunning = rpRunning;
 }
@@ -1610,6 +1656,14 @@ function copyTextSafe(text, okMsg) {
 
 function rpCopyUrl() {
     const el = document.getElementById('rpUrlText');
+    const url = ((el && el.textContent) || '').trim();
+    if (!url || url === '--') return;
+    copyTextSafe(url, '公网地址已复制');
+}
+
+// 复制「公网访问地址」卡片里被内置反代接管的地址
+function copyPublicUrlTakenOver() {
+    const el = document.getElementById('publicUrlTakenOverText');
     const url = ((el && el.textContent) || '').trim();
     if (!url || url === '--') return;
     copyTextSafe(url, '公网地址已复制');

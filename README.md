@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.0-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.1-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -325,15 +325,21 @@ GET /api/status
 
 ## 📋 更新日志
 
+### v2.6.1
+- **公网地址卡片改为接管态**：内置反代运行时，卡片显示「内置反代接管中」徽标、只读反代地址与复制按钮，并提供「打开公网首页」「打开公网后台（`/admin/login`）」入口；手动配置折叠保留，停止反代后自动展开恢复可编辑
+- **手动配置不被覆盖**：未使用内置反代（Nginx / Lucky / frp 等）时仍可回填公网地址；运行期间不会保存新值，停止后恢复显示原手动值
+- **日志卡片下移**：反向代理日志移到「访问配置」最后，避免打断「地址 → 反代 → 公网地址」的配置流程
+- **说明同步**：使用说明「第 3 步：把公网地址填回来」更新为新的手动配置位置与接管态行为
+
+<details>
+<summary><b>📜 历史版本（v2.6.0 及更早，点击展开）</b></summary>
+
 ### v2.6.0
 - **恢复内置反向代理**：读取飞牛系统证书，用应用自带端口以 HTTPS 暴露到外网，无需另装 Nginx / Lucky / frp；「访问配置」页整合访问地址、内置反代与手动公网地址
 - **反代管理能力**：证书域名选择、HTTPS 端口检测与占用建议、启动/停止、运行状态与公网地址、实时日志与清空；NAS 重启后按保存的配置自动恢复
 - **证书权限诊断**：启动前实际尝试读取证书与私钥，权限不足时直接提示「应用用户需加入 www-data 组（config/privilege 需包含 join-groups）」，避免只看到 TLS 握手失败
 - **证书续期兼容**：沿用 v2.4.2 的按域名解析逻辑，conf 记录不可读时自动扫描系统证书目录取最新可读版本
 - **公网地址优先级**：内置反代运行期间，收集与分享链接自动使用反代域名；停止后恢复手动填写的公网地址
-
-<details>
-<summary><b>📜 历史版本（v2.5.1 及更早，点击展开）</b></summary>
 
 ### v2.5.1
 - **公网地址入口收敛**：移除「收集设置 → 页面与品牌」和 TCP 直连后台 `/admin` 中的「公网网址」字段，公网地址统一在「访问配置」页维护，避免两处配置互相覆盖

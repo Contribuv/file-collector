@@ -491,17 +491,6 @@ initFnOSTheme();
                     </div>
                 </div>
 
-                <!-- 反代日志：排障用，随状态轮询自动刷新 -->
-                <div class="gwa-card" id="rpLogCard">
-                    <div class="gwa-card-title">反向代理日志</div>
-                    <div class="log-box" id="rpLogBox">
-                        <div class="log-line">[系统] 等待反向代理启动...</div>
-                    </div>
-                    <div class="gwa-row" style="margin-top:8px;">
-                        <button class="btn btn-default btn-sm" onclick="rpClearLogs()">清空日志</button>
-                    </div>
-                </div>
-
                 <!-- 公网访问：内置反代运行时由反代接管，停止后回到手动配置 -->
                 <div class="gwa-card" id="publicUrlCard">
                     <div class="gwa-card-title">
@@ -548,6 +537,17 @@ initFnOSTheme();
                             </div>
                         </div>
                     </details>
+                </div>
+
+                <!-- 反代日志：排障用，随状态轮询自动刷新；放在访问配置最后，避免打断配置流程 -->
+                <div class="gwa-card" id="rpLogCard">
+                    <div class="gwa-card-title">反向代理日志</div>
+                    <div class="log-box" id="rpLogBox">
+                        <div class="log-line">[系统] 等待反向代理启动...</div>
+                    </div>
+                    <div class="gwa-row" style="margin-top:8px;">
+                        <button class="btn btn-default btn-sm" onclick="rpClearLogs()">清空日志</button>
+                    </div>
                 </div>
             </div>
 

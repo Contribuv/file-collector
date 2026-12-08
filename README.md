@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.1-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.2-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -325,14 +325,17 @@ GET /api/status
 
 ## 📋 更新日志
 
+### v2.6.2
+- **修复统一网关页「安全验证失败」**：网关 SSO 首次登录会重建应用会话，原逻辑在重建前生成 CSRF 令牌，导致首次打开「访问配置」等页面时令牌为空，保存公网地址、启停反向代理、新建/编辑收集链接等表单操作全部返回 403。现在改为会话建立完成后再初始化令牌，并在网关页渲染时兜底生成，无需再手动刷新页面
+
+<details>
+<summary><b>📜 历史版本（v2.6.1 及更早，点击展开）</b></summary>
+
 ### v2.6.1
 - **公网地址卡片改为接管态**：内置反代运行时，卡片显示「内置反代接管中」徽标、只读反代地址与复制按钮，并提供「打开公网首页」「打开公网后台（`/admin/login`）」入口；手动配置折叠保留，停止反代后自动展开恢复可编辑
 - **手动配置不被覆盖**：未使用内置反代（Nginx / Lucky / frp 等）时仍可回填公网地址；运行期间不会保存新值，停止后恢复显示原手动值
 - **日志卡片下移**：反向代理日志移到「访问配置」最后，避免打断「地址 → 反代 → 公网地址」的配置流程
 - **说明同步**：使用说明「第 3 步：把公网地址填回来」更新为新的手动配置位置与接管态行为
-
-<details>
-<summary><b>📜 历史版本（v2.6.0 及更早，点击展开）</b></summary>
 
 ### v2.6.0
 - **恢复内置反向代理**：读取飞牛系统证书，用应用自带端口以 HTTPS 暴露到外网，无需另装 Nginx / Lucky / frp；「访问配置」页整合访问地址、内置反代与手动公网地址

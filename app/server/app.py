@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.6.1"
+VERSION = "2.6.2"
 
 # 模板目录指向 app/server/templates
 _TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
@@ -237,18 +237,16 @@ app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=8)
 @app.before_request
 def ensure_csrf_token():
     """确保 CSRF token 初始化、维持 session 有效期，并同步飞牛 SSO 的登出状态"""
-    # 经飞牛网关访问时，先校验 SSO 身份一致性：飞牛已退出/切换账号则失效应用登录态
-    # 必须放在 CSRF 初始化之前，session 被清除后可重新生成 token
+    # 先执行所有可能清空 session 的操作，再初始化 CSRF 令牌：
+    #   1. 经飞牛网关访问时校验 SSO 身份一致性：飞牛已退出/切换账号则失效应用登录态；
+    #   2. 网关已认证但应用未登录时，SSO 自动建立登录态。
+    # _establish_session() 内部会 session.clear()，若令牌在它之前生成会被一并清掉，
+    # 导致首次经网关打开页面时 data-csrf-token 为空、所有写操作返回 403
+    # （"安全验证失败，请刷新页面重试"）。因此令牌初始化必须放在最后。
     try:
         _enforce_gateway_sso_consistency()
     except Exception as e:
         logger.error(f'飞牛 SSO 会话一致性校验失败: {e}')
-    if 'csrf_token' not in session:
-        session['csrf_token'] = secrets.token_hex(32)
-    # 已登录用户每请求标记 permanent=True，防止后续 session 修改（如 flash）导致
-    # cookie 降级为浏览器会话级而丢失（表现为"等一会儿又要登陆"）
-    if session.get('user_id'):
-        session.permanent = True
     # 飞牛统一网关 SSO：网关已认证时自动建立应用登录态
     # 仅当 session 未登录时尝试；sso_login_from_gateway() 内部校验请求来源（内部令牌），
     # 端口直连与公网反代因缺少令牌而跳过，避免伪造 SSO 头提权
@@ -257,6 +255,13 @@ def ensure_csrf_token():
             sso_login_from_gateway()
         except Exception as e:
             logger.error(f'网关 SSO 登录失败: {e}')
+    # 所有 session.clear() 之后统一生成令牌，保证本次请求渲染的页面一定拿得到
+    if 'csrf_token' not in session:
+        session['csrf_token'] = secrets.token_hex(32)
+    # 已登录用户每请求标记 permanent=True，防止后续 session 修改（如 flash）导致
+    # cookie 降级为浏览器会话级而丢失（表现为"等一会儿又要登陆"）
+    if session.get('user_id'):
+        session.permanent = True
 
 # 上传通行证浏览器缓存有效期默认值（秒）
 DEFAULT_PASSCODE_TTL = 7200  # 2小时

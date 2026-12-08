@@ -197,7 +197,7 @@ def gateway_index():
     config = RPROXY_PM.get_config() if RPROXY_PM else {}
 
     # 获取版本号（与 manifest 同步）
-    version = "2.6.1"
+    version = "2.6.2"
     upload_base = ''
     data_dir = ''
     try:
@@ -212,6 +212,17 @@ def gateway_index():
     # 不直接读取 X-Trim-Isadmin 头（该头可被客户端伪造）
     is_fn_admin = bool(session.get('is_admin'))
 
+    # 双保险：确保首屏一定携带有效 CSRF 令牌。
+    # before_request 已在所有 session.clear() 之后初始化过令牌；此处再兜底一次，
+    # 防止网关页在其它清空会话的流程（如 SSO 首次登录）后渲染出空令牌，
+    # 导致页面上所有 POST 操作报「安全验证失败，请刷新页面重试」。
+    try:
+        import app as _app
+        csrf_token = _app.generate_csrf_token()
+    except Exception as e:
+        logger.warning(f'生成网关页 CSRF 令牌失败: {e}')
+        csrf_token = session.get('csrf_token', '')
+
     return render_template('gateway.html',
         local_ip=local_ip,
         local_port=local_port,
@@ -224,7 +235,7 @@ def gateway_index():
         upload_base=upload_base,
         data_dir=data_dir,
         is_fn_admin=is_fn_admin,
-        csrf_token=session.get('csrf_token', ''),
+        csrf_token=csrf_token,
         all_certs_json=json.dumps(certs, ensure_ascii=False))
 
 

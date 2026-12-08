@@ -184,6 +184,13 @@
 .admin-links-table th.col-act { padding-right: 26px; }
 .admin-links-table th { font-weight: 600; color: var(--c-text-soft, #6b7280); }
 
+/* 行分隔线改为行级内阴影，hover / 点按背景不再吞掉上下线条 */
+.admin-links-table tbody td { border-bottom: 0; }
+.admin-links-table tbody tr { box-shadow: inset 0 -1px 0 var(--c-border, #e4e6eb); }
+.admin-links-table tbody tr:last-child { box-shadow: none; }
+.admin-links-table tbody tr:hover { background: var(--c-primary-light, #eff6ff); }
+.admin-links-table tbody tr:active { background: var(--c-primary-light, #eff6ff); }
+
 /* 移动端 */
 @media (max-width: 640px) {
   .links-card { overflow: visible; }

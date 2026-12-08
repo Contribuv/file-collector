@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.3-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.4-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,11 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.6.4
+- **公开首页重做**：改为「产品说明书」式单页 —— 一屏首屏（左边说清是什么，右边是收集链接卡）加四节正文（两个页面、上传与预览、权限与安装、常见问题），去掉图片演示、统计卡与分区渐变光晕，整体高度压到 4.4 屏
+- **更紧、更自适应**：每节按内容自然高度排布，统一分节表头与细线；桌面 1200 容器、平板单栏、手机逐项列表，亮色与深色都跟随系统
+- **修复网关后台手机端列表行**：按下时整行方底色与两端内缩的细线错位，改为与分隔线同边界的内缩圆角高亮，行底色不再铺满
 
 ### v2.6.3
 - **全站自定义弹窗**：管理后台、收集页、分享页与网关页的 `alert` / `confirm` / `prompt` 全部替换为自定义对话框，不再弹浏览器原生框

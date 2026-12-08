@@ -2752,10 +2752,14 @@ textarea.form-input {
    组内第一条行无线，卡顶自然呼吸。浅色 .05 / 深色 .06 同一令牌。
    ============================================================ */
 @media (max-width: 900px) {
+    /* 行自身作为定位与层叠上下文：
+       分隔线和按压高亮都挂在行上，边界用同一组数值，永远不会错位 */
     .gwa-table tbody tr {
         position: relative;
+        isolation: isolate;
     }
 
+    /* 只保留一条线：基线里的整行 border-top 全部去掉，改由 ::before 画内缩 hairline */
     .gwa-table tr + tr {
         border-top: none;
     }
@@ -2769,6 +2773,23 @@ textarea.form-input {
         height: 1px;
         background: var(--gw-border-light);
         pointer-events: none;
+    }
+
+    /* 按压高亮：与分隔线同为 12px 内缩的圆角块，
+       不再是整行铺满的方底色，点下去线与底的边缘完全对齐 */
+    .gwa-table tbody tr::after {
+        content: "";
+        position: absolute;
+        inset: 0 12px;
+        border-radius: 8px;
+        background: transparent;
+        pointer-events: none;
+        z-index: -1;
+        transition: background-color .12s ease;
+    }
+
+    .gwa-table tbody tr:active::after {
+        background: var(--gw-accent-bg);
     }
 }
 
@@ -2857,7 +2878,7 @@ textarea.form-input {
     }
 
     .gwa-table tbody tr:active {
-        background: var(--gw-fill-0);
+        background: transparent;
     }
 
     /* 3) 文件夹行里的勾选列：此前被 tr.gwa-folder-row td 的 display:flex
@@ -3120,9 +3141,10 @@ textarea.form-input {
         padding-right: 76px;
     }
 
-    /* 6) 列表行按压反馈改为更轻的底色，不再与分隔线打架 */
+    /* 6) 列表行按压反馈交给行上的圆角高亮层（与分隔线同边界），
+       这里不再给整行铺底色，避免线与底色错位 */
     .gwa-table tbody tr:active {
-        background: var(--gw-accent-bg);
+        background: transparent;
     }
 }
 

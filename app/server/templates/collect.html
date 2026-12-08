@@ -1781,7 +1781,7 @@ function renderHistoryFromData(data) {
       cardIconHtml +
       '<div class="cp-card-info">' +
         '<div class="cp-card-name">' + escapeHtml(r.original_name) +
-          (canPreviewDownload && !canDelete && canPreviewExt(ext) ? ' <a class="cp-preview-inline" onclick="previewFile(' + parseInt(r.id, 10) + ',' + JSON.stringify(r.original_name).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + ')">预览</a>' : '') +
+          (canPreviewDownload && !canDelete && !canDownload && canPreviewExt(ext) ? ' <a class="cp-preview-inline" onclick="previewFile(' + parseInt(r.id, 10) + ',' + JSON.stringify(r.original_name).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + ')">预览</a>' : '') +
         '</div>' +
         '<div class="cp-card-meta"><span>' + escapeHtml(r.file_size_display) + '</span><span>' + escapeHtml(fmtTime(r.uploaded_at)) + '</span>' + (requireUploader ? '<span class="cp-card-uploader">上传者：' + escapeHtml(r.uploader_name || '——') + '</span>' : '') + '</div>' +
       '</div>';
@@ -1824,7 +1824,7 @@ function renderHistoryFromData(data) {
       (showBatch ? '<td class="cp-sel-col"><input type="checkbox" class="cp-sel-check" value="' + rd.id + '"' + (_selectedIds.has(rd.id) ? ' checked' : '') + ' onchange="toggleSelect(' + rd.id + ',this.checked)"></td>' : '') +
       iconHtml +
       '<td class="cp-file-name" title="' + escapeHtml(rd.original_name) + '">' + escapeHtml(rd.original_name) +
-        (canPreviewDownload && !canDelete && canPreviewExt(extD) ? ' <a class="cp-preview-inline" onclick="previewFile(' + parseInt(rd.id, 10) + ',' + JSON.stringify(rd.original_name).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + ')">预览</a>' : '') +
+        (canPreviewDownload && !canDelete && !canDownload && canPreviewExt(extD) ? ' <a class="cp-preview-inline" onclick="previewFile(' + parseInt(rd.id, 10) + ',' + JSON.stringify(rd.original_name).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + ')">预览</a>' : '') +
       '</td>' +
       '<td class="cp-file-size">' + escapeHtml(rd.file_size_display) + '</td>' +
       '<td class="cp-file-time">' + escapeHtml(fmtTime(rd.uploaded_at)) + '</td>';

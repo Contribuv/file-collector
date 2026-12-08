@@ -604,7 +604,7 @@ function showLinkPopover(btn) {
   // 第二排：编辑 / 启停 / 删除
   html += '<div class="lp-action-row">';
   html += '<a href="' + editUrl + '" class="lp-action-btn edit">' + svgEdit + '编辑此收集</a>';
-  html += '<form method="POST" action="' + toggleUrl + '" onsubmit="return confirm(\'确定' + toggleLabel + '？\');">' +
+  html += '<form method="POST" action="' + toggleUrl + '" onsubmit="return FCDialog.confirmSubmit(event, \'确定' + toggleLabel + '？\');">' +
     '<input type="hidden" name="csrf_token" value="' + escapeHtml(d.csrfToken) + '">' +
     '<button type="submit" class="lp-action-btn ' + toggleClass + '">' + svgToggle + toggleLabel + '</button>' +
     '</form>';
@@ -629,7 +629,7 @@ function closeLinkPopover() {
 function popoverCopyLink(type, linkId, passcode, isLegacy) {
   var url = getBaseUrl() + type + '/' + linkId;
   if (isLegacy) {
-    alert('该链接的通行证为旧版加密存储，无法显示明文。\n请编辑此链接并重新设置通行证后再复制。');
+    FCDialog.alert('该链接的通行证为旧版加密存储，无法显示明文。\n请编辑此链接并重新设置通行证后再复制。');
     return;
   }
   var actionHint = type === 'collect' ? (_currentUserName + '邀请您通过此链接上传文件') : (_currentUserName + '通过此链接给您分享了文件');
@@ -687,8 +687,8 @@ function confirmDeleteLink() {
       var raw = input.value.trim();
       var val = parseInt(raw);
       if (!raw || isNaN(val)) { input.style.outline='2px solid #ef4444'; return; }
-      if (val < 5) { alert('最少每页显示 5 条'); input.style.outline='2px solid #ef4444'; return; }
-      if (val > 100) { alert('最多每页显示 100 条'); input.style.outline='2px solid #ef4444'; return; }
+      if (val < 5) { FCDialog.alert('最少每页显示 5 条'); input.style.outline='2px solid #ef4444'; return; }
+      if (val > 100) { FCDialog.alert('最多每页显示 100 条'); input.style.outline='2px solid #ef4444'; return; }
       if (val === currentVal) { input.style.outline=''; return; }
       input.style.outline='';
       var fd = new FormData();
@@ -709,10 +709,10 @@ function confirmDeleteLink() {
           url.searchParams.set('page', '1');
           window.location.href = url.toString();
         } else {
-          alert('保存失败: ' + (data.error || '未知错误'));
+          FCDialog.alert('保存失败: ' + (data.error || '未知错误'));
         }
       }).catch(function(e) {
-        alert('保存失败: ' + (e.message || '网络错误'));
+        FCDialog.alert('保存失败: ' + (e.message || '网络错误'));
       });
     }, 800);
   });

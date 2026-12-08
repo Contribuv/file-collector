@@ -243,7 +243,7 @@ function showUserPopover(btn) {
     '</div>' +
     '<div class="user-popover-body">' +
       '<div class="user-popover-row">' +
-        '<form method="POST" action="' + FC_BASE + '/admin/users/' + userId + '/toggle" style="margin:0;" onsubmit="return confirm(\'确定' + toggleLabel + '用户\u300c' + escapeJs(username) + '\u300d？\');">' +
+        '<form method="POST" action="' + FC_BASE + '/admin/users/' + userId + '/toggle" style="margin:0;" onsubmit="return FCDialog.confirmSubmit(event, \'确定' + toggleLabel + '用户\u300c' + escapeJs(username) + '\u300d？\');">' +
           '<input type="hidden" name="csrf_token" value="' + escapeHtml(csrfToken) + '">' +
           '<button type="submit" class="user-popover-item">' + svgToggleUser + toggleLabel + '用户</button>' +
         '</form>' +
@@ -251,7 +251,7 @@ function showUserPopover(btn) {
       '</div>' +
       '<div class="user-popover-row">' +
         '<button class="user-popover-item" onclick="closeUserPopover();showResetModal(\'' + userId + '\',\'' + escapeJs(username) + '\')">' + svgResetKey + '重置密码</button>' +
-        '<form method="POST" action="' + FC_BASE + '/admin/users/' + userId + '/delete" style="margin:0;" onsubmit="return confirm(\'确定删除用户\u300c' + escapeJs(username) + '\u300d？此操作不可恢复！\');">' +
+        '<form method="POST" action="' + FC_BASE + '/admin/users/' + userId + '/delete" style="margin:0;" onsubmit="return FCDialog.confirmSubmit(event, \'确定删除用户\u300c' + escapeJs(username) + '\u300d？此操作不可恢复！\', { danger: true, okText: \'删除\' });">' +
           '<input type="hidden" name="csrf_token" value="' + escapeHtml(csrfToken) + '">' +
           '<button type="submit" class="user-popover-item danger">' + svgDeleteUser + '删除用户</button>' +
         '</form>' +
@@ -315,8 +315,8 @@ function closeEditModal() {
 function validateEditForm() {
   var pw = document.getElementById('edit-password').value;
   var cf = document.getElementById('edit-confirm').value;
-  if (pw && pw !== cf) { alert('两次输入的密码不一致'); return false; }
-  if (pw && pw.length < 6) { alert('密码至少需要6位'); return false; }
+  if (pw && pw !== cf) { FCDialog.alert('两次输入的密码不一致'); return false; }
+  if (pw && pw.length < 6) { FCDialog.alert('密码至少需要6位'); return false; }
   return true;
 }
 
@@ -347,10 +347,10 @@ async function confirmReset() {
       document.getElementById('reset-confirm-btn').style.display = 'none';
       document.getElementById('reset-close-btn').textContent = '已重置，关闭';
     } else {
-      alert('重置失败: ' + (result.message || '未知错误'));
+      FCDialog.alert('重置失败: ' + (result.message || '未知错误'));
     }
   } catch(e) {
-    alert('请求失败，请检查网络');
+    FCDialog.alert('请求失败，请检查网络');
   }
 }
 

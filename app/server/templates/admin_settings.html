@@ -414,7 +414,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
         var v = parseInt(mf.value, 10);
         if (isNaN(v) || String(v) !== mf.value.trim() || v < 0) {
           e.preventDefault();
-          alert('默认最大文件数必须是大于等于0的整数（0表示不限制）');
+          FCDialog.alert('默认最大文件数必须是大于等于0的整数（0表示不限制）');
           return false;
         }
       }
@@ -422,7 +422,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
         var v2 = parseFloat(ms.value);
         if (isNaN(v2) || v2 < 0.01 || v2 > 64) {
           e.preventDefault();
-          alert('单文件上限必须在 0.01-64 GB 之间');
+          FCDialog.alert('单文件上限必须在 0.01-64 GB 之间');
           return false;
         }
       }
@@ -430,7 +430,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
         var v3 = parseInt(bl.value, 10);
         if (isNaN(v3) || String(v3) !== bl.value.trim() || v3 < 0 || v3 > 500) {
           e.preventDefault();
-          alert('单次上传个数填 0-500 的整数（0 表示不限制）');
+          FCDialog.alert('单次上传个数填 0-500 的整数（0 表示不限制）');
           return false;
         }
       }
@@ -439,7 +439,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
         var v4 = parseInt(pttl.value, 10);
         if (isNaN(v4) || String(v4) !== pttl.value.trim() || v4 < 1 || v4 > 43200) {
           e.preventDefault();
-          alert('通行证有效期必须是 1-43200 的整数（分钟）');
+          FCDialog.alert('通行证有效期必须是 1-43200 的整数（分钟）');
           return false;
         }
       }
@@ -448,7 +448,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
         var v5 = parseInt(led.value, 10);
         if (isNaN(v5) || String(v5) !== led.value.trim() || v5 < 1 || v5 > 3650) {
           e.preventDefault();
-          alert('链接有效期天数必须是 1-3650 的整数');
+          FCDialog.alert('链接有效期天数必须是 1-3650 的整数');
           return false;
         }
       }
@@ -457,7 +457,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
         var v6 = parseInt(lpp.value, 10);
         if (isNaN(v6) || String(v6) !== lpp.value.trim() || v6 < 5 || v6 > 100) {
           e.preventDefault();
-          alert('收集链接每页数量必须是 5-100 的整数');
+          FCDialog.alert('收集链接每页数量必须是 5-100 的整数');
           return false;
         }
       }
@@ -466,7 +466,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
         var v7 = parseInt(rpp.value, 10);
         if (isNaN(v7) || String(v7) !== rpp.value.trim() || v7 < 5 || v7 > 200) {
           e.preventDefault();
-          alert('上传记录每页数量必须是 5-200 的整数');
+          FCDialog.alert('上传记录每页数量必须是 5-200 的整数');
           return false;
         }
       }
@@ -489,7 +489,7 @@ function initSizeUnitToggle(valId, unitId, hidId, gbVal) {
       var smtpEmail = document.getElementById('smtp_from_email');
       var testEmail = smtpEmail ? smtpEmail.value.trim() : '';
       if (!testEmail || testEmail.indexOf('@') < 0) {
-        alert('请先填写发件人邮箱，测试邮件将发送到该地址');
+        FCDialog.alert('请先填写发件人邮箱，测试邮件将发送到该地址');
         return;
       }
       testBtn.disabled = true;

@@ -8,6 +8,7 @@
   <title>{% block title %}{{ config_title|default('文件收集器') }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=VERSION) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v=VERSION) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fc-dialog.css', v=VERSION) }}">
   <script>
     (function(){
       try {
@@ -169,6 +170,7 @@
     } catch(e) { document.documentElement.setAttribute('data-theme','light'); }
   })();
   </script>
+  <script src="{{ url_for('static', filename='js/fc-dialog.js', v=VERSION) }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

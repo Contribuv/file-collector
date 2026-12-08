@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.2-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.3-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,11 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.6.3
+- **全站自定义弹窗**：管理后台、收集页、分享页与网关页的 `alert` / `confirm` / `prompt` 全部替换为自定义对话框，不再弹浏览器原生框
+- **体验统一**：弹窗支持浅色与深色主题、`Esc` 取消 / `Enter` 确认、点击遮罩关闭，危险操作使用红色强调按钮
+- **覆盖场景**：删除记录 / 链接 / 用户 / 邀请码、启停链接与反向代理、退出通行证或上传者身份、表单校验提示等
 
 ### v2.6.2
 - **修复统一网关页「安全验证失败」**：网关 SSO 首次登录会重建应用会话，原逻辑在重建前生成 CSRF 令牌，导致首次打开「访问配置」等页面时令牌为空，保存公网地址、启停反向代理、新建/编辑收集链接等表单操作全部返回 403。现在改为会话建立完成后再初始化令牌，并在网关页渲染时兜底生成，无需再手动刷新页面

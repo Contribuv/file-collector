@@ -8,6 +8,7 @@
   <title>{{ task_title|default('文件收集') }} - {{ site_title }}</title>
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico', v=VERSION) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/collect.css', v=VERSION) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fc-dialog.css', v=VERSION) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/_batch.css', v=VERSION) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/_lightbox.css', v=VERSION) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/_preview-error.css', v=VERSION) }}">
@@ -485,7 +486,7 @@ function handleAttachClick() {
         if (msg.indexOf('403') !== -1) msg = '请先验证通行证后再下载附件';
         else if (msg.indexOf('401') !== -1) msg = '访问令牌已过期，请刷新收集页后重试';
         else msg = '附件下载失败，请刷新收集页后重试';
-        alert(msg);
+        FCDialog.alert(msg);
       });
     return;
   }
@@ -611,7 +612,7 @@ var pi = document.getElementById('passcode-input');
 if (pi) pi.addEventListener('keydown', function(e){ if(e.key==='Enter') verifyPasscode(); });
 
 async function logoutPasscode() {
-  if (!confirm('确定退出通行证？')) return;
+  if (!(await FCDialog.confirm('确定退出通行证？', { danger: true, okText: '退出' }))) return;
   try {
     var res = await fetch(FC_BASE + '/collect/' + linkId + '/logout', { method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'} });
     var data = await res.json();
@@ -672,7 +673,7 @@ var ui = document.getElementById('uploader-input');
 if (ui) ui.addEventListener('keydown', function(e){ if(e.key==='Enter') setUploader(); });
 
 async function logoutUploader() {
-  if (!confirm('确定退出当前身份？退出后需重新填写。')) return;
+  if (!(await FCDialog.confirm('确定退出当前身份？退出后需重新填写。', { danger: true, okText: '退出' }))) return;
   try {
     var res = await fetch(FC_BASE + '/collect/' + linkId + '/logout_uploader', { method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'} });
     var data = await res.json();
@@ -1062,10 +1063,10 @@ function handleUploadClick() {
   startUpload();
 }
 
-function handleClearClick() {
+async function handleClearClick() {
   if (isUploading) {
     // 上传中：取消上传并清空
-    if (confirm('确定要取消上传并清空所有文件吗？已上传的分片将被丢弃。')) {
+    if (await FCDialog.confirm('确定要取消上传并清空所有文件吗？已上传的分片将被丢弃。', { danger: true, okText: '取消上传并清空' })) {
       // 暂停上传
       isUploadPaused = true;
       // 取消所有活动上传
@@ -1916,7 +1917,7 @@ function onPerPageChange(input) {
 }
 
 async function deleteRecord(recordId) {
-  if (!confirm('确定删除该记录？')) return;
+  if (!(await FCDialog.confirm('确定删除该记录？', { danger: true, okText: '删除' }))) return;
   try {
     var res = await fetch(FC_BASE + '/collect/' + linkId + '/delete_record/' + recordId, { method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'} });
     var data = await res.json();
@@ -2007,7 +2008,7 @@ function clearSelection() {
 }
 async function batchDelete() {
   if (_selectedIds.size === 0) return;
-  if (!confirm('确定删除选中的 ' + _selectedIds.size + ' 个文件？此操作不可恢复。')) return;
+  if (!(await FCDialog.confirm('确定删除选中的 ' + _selectedIds.size + ' 个文件？此操作不可恢复。', { danger: true, okText: '删除' }))) return;
   var ids = Array.from(_selectedIds);
   var btn = document.getElementById('batch-del-btn');
   if (btn) { btn.disabled = true; btn.textContent = '删除中...'; }
@@ -2343,6 +2344,7 @@ window.addEventListener('resize', function(){
   }, 300);
 });
 </script>
+<script src="{{ url_for('static', filename='js/fc-dialog.js', v=VERSION) }}"></script>
 <script src="{{ url_for('static', filename='js/fc-theme.js', v=VERSION) }}" defer></script>
 </body>
 </html>

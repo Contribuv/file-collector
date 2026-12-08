@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/share-inline.css', v=VERSION) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/_preview-error.css', v=VERSION) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v=VERSION) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fc-dialog.css', v=VERSION) }}">
   <script>
     (function(){
       try {
@@ -290,7 +291,7 @@ var pi = document.getElementById('passcode-input');
 if (pi) pi.addEventListener('keydown', function(e){ if(e.key==='Enter') verifyPasscode(); });
 
 async function logoutPasscode() {
-  if (!confirm('确定退出通行证？')) return;
+  if (!(await FCDialog.confirm('确定退出通行证？', { danger: true, okText: '退出' }))) return;
   try {
     var res = await fetch(FC_BASE + '/share/' + linkId + '/logout', { method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'} });
     var data = await res.json();
@@ -1696,6 +1697,7 @@ window.addEventListener('resize', function(){
   }, 300);
 });
 </script>
+<script src="{{ url_for('static', filename='js/fc-dialog.js', v=VERSION) }}"></script>
 <script src="{{ url_for('static', filename='js/fc-theme.js', v=VERSION) }}" defer></script>
 </body>
 </html>

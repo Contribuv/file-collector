@@ -1545,7 +1545,7 @@ async function rpStart() {
 }
 
 async function rpStop() {
-    if (!confirm('确定停止反向代理？停止后外网将无法通过该域名访问。')) return;
+    if (!(await GW.confirm('确定停止反向代理？停止后外网将无法通过该域名访问。', { danger: true, okText: '停止' }))) return;
     try {
         const res = await fetch(rpApi('/stop'), {
             method: 'POST',

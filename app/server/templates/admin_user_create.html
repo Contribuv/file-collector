@@ -147,15 +147,15 @@ function validateCreateForm() {
   var pw = document.getElementById('password').value;
   var cf = document.getElementById('confirm_password').value;
   if (pw !== cf) {
-    alert('两次输入的密码不一致');
+    FCDialog.alert('两次输入的密码不一致');
     return false;
   }
   if (pw.length < 8) {
-    alert('密码长度至少需要8位');
+    FCDialog.alert('密码长度至少需要8位');
     return false;
   }
   if (!/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw)) {
-    alert('密码必须同时包含字母和数字');
+    FCDialog.alert('密码必须同时包含字母和数字');
     return false;
   }
   return true;

@@ -54,7 +54,7 @@
                 {% if not is_used and not is_expired %}
                 <button class="btn btn-sm btn-outline" onclick="copyCode('{{ code.code }}')" title="复制邀请码">复制</button>
                 {% endif %}
-                <form method="POST" action="{{ url_for('delete_invite_code', code_id=code.id) }}" class="delete-form" onsubmit="return confirm('确定删除此邀请码？');">
+                <form method="POST" action="{{ url_for('delete_invite_code', code_id=code.id) }}" class="delete-form" onsubmit="return FCDialog.confirmSubmit(event, '确定删除此邀请码？', { danger: true, okText: '删除' });">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   <button type="submit" class="btn btn-sm btn-danger" title="删除邀请码">删除</button>
                 </form>
@@ -95,7 +95,7 @@
                 {% if not is_used and not is_expired %}
                 <button class="btn btn-sm btn-outline" style="flex-shrink:0;" onclick="copyCode('{{ code.code }}')">复制</button>
                 {% endif %}
-                <form method="POST" action="{{ url_for('delete_invite_code', code_id=code.id) }}" class="delete-form" style="flex-shrink:0;" onsubmit="return confirm('确定删除此邀请码？');">
+                <form method="POST" action="{{ url_for('delete_invite_code', code_id=code.id) }}" class="delete-form" style="flex-shrink:0;" onsubmit="return FCDialog.confirmSubmit(event, '确定删除此邀请码？', { danger: true, okText: '删除' });">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   <button type="submit" class="btn btn-sm btn-danger">删除</button>
                 </form>
@@ -121,9 +121,9 @@
 <script>
 function copyCode(code) {
   navigator.clipboard.writeText(code).then(function() {
-    alert('邀请码已复制到剪贴板');
+    FCDialog.alert('邀请码已复制到剪贴板');
   }, function() {
-    alert('复制失败，请手动复制');
+    FCDialog.alert('复制失败，请手动复制');
   });
 }
 </script>

@@ -175,7 +175,7 @@ function toggleDetailPopover(btn) {
     footerHtml += '<button class="btn btn-sm btn-primary" onclick="previewFile(\'' + id + '\',\'' + escapeJs(filename) + '\',' + sizeBytes + ');closeAllPopovers();">预览</button>';
   }
   footerHtml += '<a href="' + FC_BASE + '/admin/records/' + id + '/download" class="btn btn-sm btn-outline" style="margin-left:6px;">下载</a>';
-  footerHtml += '<form method="POST" action="' + FC_BASE + '/admin/records/' + id + '/delete" style="display:inline;margin-left:6px;" onsubmit="return confirm(\'确定删除 \u300c' + escapeJs(filename) + '\u300d？\');"><input type="hidden" name="csrf_token" value="' + escapeHtml(csrfToken) + '"><button type="submit" class="btn btn-sm btn-danger">删除</button></form>';
+  footerHtml += '<form method="POST" action="' + FC_BASE + '/admin/records/' + id + '/delete" style="display:inline;margin-left:6px;" onsubmit="return FCDialog.confirmSubmit(event, \'确定删除 \u300c' + escapeJs(filename) + '\u300d？\', { danger: true, okText: \'删除\' });"><input type="hidden" name="csrf_token" value="' + escapeHtml(csrfToken) + '"><button type="submit" class="btn btn-sm btn-danger">删除</button></form>';
   
   // 构建信息行，上传者信息动态显示
   var infoRows = '';

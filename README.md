@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.5-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.6-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,11 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.6.6
+- **修复网关手机端「悬停蓝底」**：`gateway.css` 里 `.mac-main .gwa-table tbody tr:hover` 的优先级高于移动端覆盖规则，鼠标经过或手指点一下后整行铺蓝底；蓝底铺满整行，比左右 12px 内缩的分隔线宽一圈，看起来就是「蓝块比分隔线宽、错位」。现在行悬停只在桌面（>900px）生效，移动端不再有任何整行底色
+- **按压反馈只留一层**：移动端按住行时只有与分隔线同边界的圆角块，补上带 `.mac-main` 的高优先级兜底，并消除触屏点击的系统蓝色高亮
+- **升级后必刷新**：HTML 与静态资源统一改 `no-cache`（协商缓存），模板里的 CSS 地址构建号同步更新，升级后刷新一次即可看到新样式，不再被旧缓存卡住
 
 ### v2.6.5
 - **修复网关手机端列表行按下高亮**：按压块与分隔线统一为左右 12px 内缩、上下各留 6px 不压线；触屏点击后粘滞的整行方底色一并取消，只剩一层圆角高亮，不再出现「线短、底色宽」

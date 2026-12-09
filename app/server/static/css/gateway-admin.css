@@ -351,8 +351,12 @@ table.gwa-table {
     border-bottom: none;
 }
 
-.gwa-table tbody tr:hover {
-    background: var(--gw-fill-0);
+/* v2.6.6 · 行悬停只给桌面（>900px）。≤900 的移动端列表用圆角按压块，
+   整行底色会与 12px 内缩的分隔线错位，且触屏 :hover 会粘滞 */
+@media (min-width: 901px) {
+    .gwa-table tbody tr:hover {
+        background: var(--gw-fill-0);
+    }
 }
 
 .gwa-table .gwa-col-actions {
@@ -2880,15 +2884,20 @@ textarea.form-input {
         margin-bottom: 0 !important;
     }
 
-    /* 2) 列表行：触屏本来没有 hover，取消整行底色。
-       否则鼠标/手写笔经过时，铺满整行的底色与两端内缩 12px 的
-       hairline 分隔线对不齐，看起来「线是断的、块是歪的」 */
-    .gwa-table tbody tr:hover {
+    /* 2) 列表行：移动端没有 hover，任何整行底色都取消。
+       铺满整行的底色比两端内缩 12px 的 hairline 左右各宽 12px，
+       看起来就是「蓝块比分隔线宽、错位」。
+       gateway.css 里 .mac-main .gwa-table tbody tr:hover 特异性更高，
+       这里补同样带 .mac-main 的选择器做兜底，确保鼠标/手指都不上色。 */
+    .mac-main .gwa-table tbody tr:hover,
+    .mac-main .gwa-table tbody tr:active,
+    .gwa-table tbody tr:hover,
+    .gwa-table tbody tr:active {
         background: transparent;
     }
 
-    .gwa-table tbody tr:active {
-        background: transparent;
+    .gwa-table tbody tr {
+        -webkit-tap-highlight-color: transparent;
     }
 
     /* 3) 文件夹行里的勾选列：此前被 tr.gwa-folder-row td 的 display:flex

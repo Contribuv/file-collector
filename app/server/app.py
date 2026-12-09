@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.6.5"
+VERSION = "2.6.6"
 
 # 模板目录指向 app/server/templates
 _TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
@@ -3040,12 +3040,28 @@ def fix_static_content_type(response):
     elif ext in ('.js', '.mjs') and 'charset' not in current:
         response.headers['Content-Type'] = 'application/javascript; charset=utf-8'
     # 静态资源缓存：走 ETag/Last-Modified 协商（未改返回 304，开销很小）。
-    # 不再用 7 天 max-age 强缓存——升级前只改 CSS/JS 而版本号未变时，
-    # 浏览器会继续用旧文件，出现「改了看不到」的问题。
+    # 不再用强缓存——升级前只改 CSS/JS 而版本号未变时，浏览器/反代会继续
+    # 用旧文件，出现「改了看不到」的问题。用 no-cache 而非 public+max-age=0，
+    # 避免中间反代把旧 CSS 当公共资源缓存。
     if ext in _ESSENTIAL_MIMETYPES and ext not in ('.html', '.htm',):
-        response.cache_control.public = True
-        response.cache_control.max_age = 0
+        response.headers['Cache-Control'] = 'no-cache'
         response.headers['Vary'] = 'Accept-Encoding'
+    return response
+
+
+@app.after_request
+def no_cache_html(response):
+    """HTML 也走 no-cache。
+
+    模板里 CSS/JS 的地址带版本号，只有拿到最新 HTML 才会请求最新资源。
+    页面本身若被浏览器或反代缓存，用户会一直停留在旧版本地址上，
+    表现就是「更新了但样式没变」。
+    """
+    path = request.path or ''
+    if '/static/' in path:
+        return response
+    if 'text/html' in (response.content_type or '').lower():
+        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
     return response
 
 @app.context_processor

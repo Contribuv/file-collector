@@ -270,9 +270,16 @@ body {
 }
 
 /* 卡内表格：分组底改 fill 后行 hover 换主色浅底，保证与灰底有可见对比
-   （与文件夹行 hover 一致，亮暗主题同理） */
-.mac-main .gwa-table tbody tr:hover {
-    background: var(--gw-accent-bg);
+   （与文件夹行 hover 一致，亮暗主题同理）
+
+   v2.6.6 · 只在桌面（>900px）生效。
+   ≤900 的移动端列表是「行内缩 12px 的圆角按压块 + 同边界 hairline」，
+   hover 若给整行铺底色，底色会比线左右各宽 12px，看起来「块比线宽、错位」；
+   而且触屏/投屏点一下后 :hover 会粘滞在行上，移动端根本不该有悬停态。 */
+@media (min-width: 901px) {
+    .mac-main .gwa-table tbody tr:hover {
+        background: var(--gw-accent-bg);
+    }
 }
 
 .mac-section {

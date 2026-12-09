@@ -1132,6 +1132,9 @@ html:not([data-gw-scrolling]) *::-webkit-scrollbar-thumb {
         left: 0;
         right: 0;
         bottom: 0;
+        max-height: min(86vh, 720px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         background: var(--gw-liquid-bg);
         backdrop-filter: blur(24px) saturate(180%);
         -webkit-backdrop-filter: blur(24px) saturate(180%);

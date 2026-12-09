@@ -197,16 +197,20 @@ def gateway_index():
     config = RPROXY_PM.get_config() if RPROXY_PM else {}
 
     # 获取版本号（与 manifest 同步）
-    version = "2.6.6"
+    version = "2.6.7"
     upload_base = ''
     data_dir = ''
+    platform_label = ''
     try:
         import app as _app
         version = _app.VERSION
         upload_base = _app.get_upload_base() or ''
         data_dir = os.path.dirname(_app.DB_PATH)
+        platform_label = _app.get_platform_label()
     except Exception as e:
         logger.warning(f'读取应用信息失败: {e}')
+        import platform as _platform
+        platform_label = f'{_platform.system()} / {_platform.machine()}'
 
     # 当前访客是否为飞牛管理员：以应用会话为准（由网关 SSO 建立），
     # 不直接读取 X-Trim-Isadmin 头（该头可被客户端伪造）
@@ -232,6 +236,7 @@ def gateway_index():
         status=status,
         config=config,
         version=version,
+        platform_label=platform_label,
         upload_base=upload_base,
         data_dir=data_dir,
         is_fn_admin=is_fn_admin,

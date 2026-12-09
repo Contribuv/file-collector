@@ -22,11 +22,11 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261209c') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261209c') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261209t') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261209t') }}">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo_192.png', v=VERSION) }}">
 </head>
-<body data-gateway-prefix="{{ gateway_prefix }}" data-upload-base="{{ upload_base }}" data-is-fn-admin="{{ '1' if is_fn_admin else '0' }}" data-csrf-token="{{ csrf_token }}">
+<body data-gateway-prefix="{{ gateway_prefix }}" data-upload-base="{{ upload_base }}" data-is-fn-admin="{{ '1' if is_fn_admin else '0' }}" data-csrf-token="{{ csrf_token }}" data-version="{{ version }}" data-platform="{{ platform_label }}" data-local-url="http://{{ local_ip }}:{{ local_port }}/" data-public-url="{{ public_url or '' }}">
 <script>
 // 首屏防闪烁：优先 URL ?theme=，其次读取 sessionStorage 缓存的上次主题；
 // 二者皆无时才用 prefers-color-scheme 猜一次（仅普通手机浏览器首访生效，
@@ -287,6 +287,15 @@ initFnOSTheme();
                 </svg>
                 使用说明
             </div>
+            <!-- 反馈建议：桌面侧栏直接可见；移动端收入「更多」抽屉，不占底部主 Tab -->
+            <div class="mac-sidebar-item mobile-hidden" data-section="feedback" onclick="switchSection('feedback')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    <line x1="8" y1="9" x2="16" y2="9"/>
+                    <line x1="8" y1="13" x2="13" y2="13"/>
+                </svg>
+                反馈建议
+            </div>
             <div class="mac-sidebar-item more-tab" data-more onclick="toggleMoreSheet()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="5" cy="12" r="1.5"/>
@@ -380,6 +389,14 @@ initFnOSTheme();
                     <span>访问配置</span>
                 </div>
                 {% endif %}
+                <div class="more-sheet-item" onclick="switchSection('feedback'); closeMoreSheet()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        <line x1="8" y1="9" x2="16" y2="9"/>
+                        <line x1="8" y1="13" x2="13" y2="13"/>
+                    </svg>
+                    <span>反馈建议</span>
+                </div>
                 <div class="more-sheet-item more-sheet-theme-item" onclick="toggleTheme(); closeMoreSheet()">
                     <svg class="sheet-theme-icon" id="sheetThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="5"/>
@@ -1027,6 +1044,46 @@ initFnOSTheme();
                 </div>
             </div>
 
+            <!-- 反馈建议：只提供邮箱与环境信息，用户自行用邮箱发送，页面零网络请求 -->
+            <div class="mac-section" id="section-feedback">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        <line x1="8" y1="9" x2="16" y2="9"/>
+                        <line x1="8" y1="13" x2="13" y2="13"/>
+                    </svg>
+                    反馈建议
+                </h2>
+                <div class="gwa-hint" style="padding:0 4px 10px;line-height:1.8;">
+                    功能建议、问题与使用体验，欢迎发邮件给开发者。
+                </div>
+
+                <div class="gwa-card">
+                    <div class="fb-card-head">
+                        <div class="gwa-card-title" style="margin:0;">邮件反馈</div>
+                        <button class="btn btn-default btn-sm" onclick="copyTextSafe('website@infowe.site','邮箱已复制')">复制邮箱</button>
+                    </div>
+                    <div class="fb-email-box">website@infowe.site</div>
+                    <div class="gwa-hint" style="margin-top:10px;">
+                        请用任意邮箱客户端发送邮件到上面的地址。请在邮件中写清操作步骤、预期结果和实际报错。
+                    </div>
+                    <div class="fb-warn">
+                        请勿发送敏感信息。邮件中不要粘贴密码、访问令牌或公网地址。需要排查问题时，可复制下方环境信息，按需脱敏后再附上。
+                    </div>
+                </div>
+
+                <div class="gwa-card">
+                    <div class="fb-card-head">
+                        <div class="gwa-card-title" style="margin:0;">环境信息</div>
+                        <button class="btn btn-default btn-sm" onclick="copyFeedbackEnv()">复制</button>
+                    </div>
+                    <div class="fb-env-box" id="fbEnvBox"></div>
+                    <div class="gwa-hint" style="margin-top:10px;">
+                        这些信息有助于定位版本、平台和网络配置问题；复制后可直接粘贴到邮件正文，发送前请确认不包含不希望外传的地址。
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
@@ -1061,7 +1118,7 @@ function switchSection(name) {
     document.querySelectorAll('.mac-sidebar-item[data-section]').forEach(el => {
         el.classList.toggle('active', el.getAttribute('data-section') === name);
     });
-    const moreGroup = ['logs', 'files', 'appinfo', 'users', 'settings', 'access'];
+    const moreGroup = ['logs', 'files', 'appinfo', 'users', 'settings', 'access', 'feedback'];
     const moreTab = document.querySelector('.mac-sidebar-item[data-more]');
     if (moreTab) moreTab.classList.toggle('active', moreGroup.indexOf(name) >= 0);
 
@@ -1208,6 +1265,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 探测 GitHub 可达性，不可达时版本号链接切换为备用站点
     initVersionLink();
+
+    // 反馈页的环境信息（版本 / 平台 / 页面地址 / 浏览器）在本地渲染
+    renderFeedbackEnv();
 });
 
 // ============================================================
@@ -1663,6 +1723,36 @@ function rpCopyUrl() {
     const url = ((el && el.textContent) || '').trim();
     if (!url || url === '--') return;
     copyTextSafe(url, '公网地址已复制');
+}
+
+// ============================================================
+// 反馈建议：只展示邮箱与环境信息，由用户自己用邮箱发送。
+// 本页不发任何网络请求，也不收集用户填写的内容。
+// ============================================================
+const FEEDBACK_EMAIL = 'website@infowe.site';
+
+function feedbackEnvText() {
+    const version = document.body.dataset.version || '';
+    const platform = document.body.dataset.platform || '';
+    const localUrl = (document.body.dataset.localUrl || '').trim();
+    const publicUrl = (document.body.dataset.publicUrl || '').trim().replace(/\/+$/, '');
+    const lines = [
+        '应用版本：' + version,
+        '运行平台：' + (platform || '未知'),
+        '应用地址：' + (localUrl || '未知'),
+    ];
+    if (publicUrl) lines.push('公网地址：' + publicUrl);
+    lines.push('浏览器：' + navigator.userAgent);
+    return lines.join('\n');
+}
+
+function renderFeedbackEnv() {
+    const box = document.getElementById('fbEnvBox');
+    if (box) box.textContent = feedbackEnvText();
+}
+
+function copyFeedbackEnv() {
+    copyTextSafe(feedbackEnvText(), '环境信息已复制');
 }
 
 // 复制「公网访问地址」卡片里被内置反代接管的地址

@@ -2790,11 +2790,13 @@ textarea.form-input {
 
     /* 按压高亮：与分隔线同为 12px 内缩的圆角块。
        上下各留 6px，让行顶 hairline 与块彻底分开——线完整露在块外，
-       按住时是一块独立的圆角矩形，既不会被线穿过，也不会盖住线 */
+       按住时是一块独立的圆角矩形，既不会被线穿过，也不会盖住线。
+       左右改为 4px 内缩（文字 12px 起）：块内左右各留 8px，
+       避免文字首字正好压在块的圆角边上（用户反馈被切掉的感觉）。 */
     .gwa-table tbody tr::after {
         content: "";
         position: absolute;
-        inset: 6px 12px;
+        inset: 6px 4px;
         border-radius: 8px;
         background: transparent;
         pointer-events: none;
@@ -2804,6 +2806,83 @@ textarea.form-input {
 
     .gwa-table tbody tr:active::after {
         background: var(--gw-accent-bg);
+    }
+}
+
+/* ============================================================
+   v2.6.7 · 收集链接手机端：固定三段 + 按压块呼吸感
+   ------------------------------------------------------------
+   1) 460px（常见 DPR 1.5 手机）下，meta 流会把「创建人 admin」顶到
+      第二行最右端，而其他行又在第三行行首 —— 同一列表两种排法，
+      行高一样但内部疏密不同，看起来就是「间距不对」。
+      给「创建人」一个固定 46% 的基宽，让它没法再挂在第二行，
+      强制「创建人 … 创建 …」整体落到第三行。
+      390~900px 实测每行固定三行。
+   2) 按压块原先上下只留 4px、左右 12px（1:3），文字贴着蓝块上下边。
+      这里把块上下留白提到 8px；左右改为 4px 内缩，文字 12px 起，
+      首字在块内左右各有 8px，不再出现「字被块边切掉」的感觉。
+   3) ≤374px 三列确实放不下（收集的状态图标会挤掉限制的值），
+      改两列网格固定四行：分享/收集 → 限制/创建人 → 创建。
+   桌面（>900px）不受影响。
+   ============================================================ */
+@media (max-width: 900px) {
+    #section-links .gwa-table tbody > tr {
+        padding: 16px 12px;
+        row-gap: 6px;
+    }
+
+    /* 重复一次 [data-label] 把特异性抬到与上方 flex:0 0 auto 同级，靠后覆盖 */
+    #section-links .gwa-table tr[data-id] > td[data-label="创建人"][data-label]:not(.gwa-col-actions) {
+        flex: 0 0 46%;
+    }
+
+    /* 按压高亮：上下 8px，与分隔线同边界；左右 4px 内缩，
+       文字 12px 起 → 块内左右各留 8px，首字不再贴块边 */
+    #section-links .gwa-table tbody tr::after {
+        inset: 8px 4px;
+    }
+}
+
+/* ≤374px：三列放不下时改两列固定四行，避免 3 行/4 行混排 */
+@media (max-width: 374px) {
+    #section-links .gwa-table tbody > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
+        column-gap: 10px;
+        row-gap: 6px;
+        align-items: baseline;
+    }
+
+    #section-links .gwa-table tbody > tr > td[data-label="收集名称"] {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    #section-links .gwa-table tbody > tr > td[data-label="分享"] {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    #section-links .gwa-table tbody > tr > td[data-label="收集"] {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    #section-links .gwa-table tbody > tr > td[data-label="限制"] {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    #section-links .gwa-table tbody > tr > td[data-label="创建人"] {
+        grid-column: 2;
+        grid-row: 3;
+        justify-self: end;
+    }
+
+    #section-links .gwa-table tbody > tr > td[data-label="创建"] {
+        grid-column: 1 / -1;
+        grid-row: 4;
     }
 }
 
@@ -3296,5 +3375,111 @@ textarea.form-input {
 
     #section-links .gwa-table .gwa-col-sel {
         display: none;
+    }
+}
+
+/* ============================================================
+   v2.6.7 · 收集链接手机端最终覆盖（必须留在文件末尾）
+   ------------------------------------------------------------
+   1) 上方 v2.3.104「列表行 padding: 10px 12px」与本段特异性相同且写在
+      后面，会把 v2.6.7 想加的 16px 压回 10px，导致按压块内上下只剩
+      2px。放在全文件末尾，保证块内上下留白真正落到 8px。
+   2) ≤399px 把 meta 右外边距从 8px 收到 4px：375 / 380px 实测
+      「分享 · 限制 · 收集」能同处一行，不再出现 3 行 / 4 行混排；
+      ≤374px 仍由上方两列网格兜底成固定四行。
+   桌面（>900px）不受影响。
+   ============================================================ */
+@media (max-width: 900px) {
+    #section-links .gwa-table tbody > tr {
+        padding: 16px 12px;
+        row-gap: 6px;
+    }
+}
+
+@media (max-width: 399px) {
+    #section-links .gwa-table tr[data-id] > td[data-label]:not([data-label="收集名称"]):not(.gwa-col-actions) {
+        margin-right: 4px;
+    }
+}
+
+/* ============================================================
+   v2.6.7 · 窄屏表单不撑宽
+   ------------------------------------------------------------
+   input 默认 size=20 自带固有最小宽度（约 300px），单列栅格 1fr 的
+   min-width:auto 会按它撑开，320px 实测整张卡片溢出约 30px。
+   显式 min-width:0 让栅格与控件按容器收缩。
+   ============================================================ */
+@media (max-width: 900px) {
+    .gwa-form-grid,
+    .gwa-form-row {
+        min-width: 0;
+    }
+
+    .gwa-form-grid > .gwa-field,
+    .gwa-form-row > .gwa-field {
+        min-width: 0;
+    }
+
+    .gwa-form-grid .form-input,
+    .gwa-form-grid .gwa-select-wrap,
+    .gwa-form-grid select {
+        min-width: 0;
+    }
+}
+/* ---- 反馈建议：邮箱地址 + 环境信息 ---- */
+#section-feedback .gwa-card + .gwa-card {
+    margin-top: 12px;
+}
+
+.fb-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.fb-email-box {
+    display: inline-block;
+    max-width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--gw-fill-0);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: 14px;
+    color: var(--gw-text-primary);
+    word-break: break-all;
+}
+
+.fb-warn {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--gw-warning-bg);
+    color: var(--gw-warning);
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.fb-env-box {
+    padding: 12px;
+    border: 1px solid var(--gw-border);
+    border-radius: 8px;
+    background: var(--gw-fill-0);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--gw-text-secondary);
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+@media (max-width: 640px) {
+    .fb-card-head {
+        flex-wrap: wrap;
+    }
+
+    .fb-email-box {
+        font-size: 13px;
     }
 }

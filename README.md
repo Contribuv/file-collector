@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.6-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.7-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,12 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.6.7
+- **新增「反馈建议」**：桌面侧栏和手机「更多」抽屉都能进入；页面只展示开发者邮箱和环境信息，反馈由用户用自己的邮箱发送，页面不发任何网络请求、不上传任何数据
+- **环境信息可一键复制**：包含应用版本、运行平台、应用地址、公网地址（配置了反向代理时才出现）与浏览器信息；应用地址取应用自己的 TCP 地址，不再显示统一网关路径
+- **修复手机端收集链接列表间距**：按压块上下留白从 2px 提到 8px、左右内缩收到 4px，首字不再贴边；「创建人」列固定半行宽，375/460px 稳定三行，320/360px 四行兜底，桌面样式不变
+- **修复 320px 表单溢出**：输入框默认宽度会把单列表单撑出卡片约 30px，窄屏补 `min-width: 0` 后不再横向滚动
 
 ### v2.6.6
 - **修复网关手机端「悬停蓝底」**：`gateway.css` 里 `.mac-main .gwa-table tbody tr:hover` 的优先级高于移动端覆盖规则，鼠标经过或手指点一下后整行铺蓝底；蓝底铺满整行，比左右 12px 内缩的分隔线宽一圈，看起来就是「蓝块比分隔线宽、错位」。现在行悬停只在桌面（>900px）生效，移动端不再有任何整行底色

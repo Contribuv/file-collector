@@ -131,7 +131,22 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.6.6"
+VERSION = "2.6.7"
+
+
+def get_platform_label():
+    """返回给用户/开发者看的运行平台，例如「Linux / ARM64」。"""
+    import platform as _platform
+    machine = (_platform.machine() or '').lower()
+    if machine in ('x86_64', 'amd64'):
+        arch = 'x86_64'
+    elif machine in ('aarch64', 'arm64'):
+        arch = 'ARM64'
+    elif machine.startswith('arm'):
+        arch = 'ARM'
+    else:
+        arch = machine or 'unknown'
+    return f'{_platform.system() or "Linux"} / {arch}'
 
 # 模板目录指向 app/server/templates
 _TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')

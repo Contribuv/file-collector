@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/taste/ui/cards.css', v=VERSION) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/taste/motion/motion.css', v=VERSION) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/taste/layout/layout.css', v=VERSION) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v=VERSION) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v=VERSION, b='20261209b') }}">
 <script>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe')},2500)</script>
 <link rel="modulepreload" href="{{ url_for('static', filename='vendor/taste/moments/moments.js', v=VERSION) }}">
@@ -301,7 +301,13 @@
 
     <div class="footer__legal">
       <span>&copy; 2026 {{ site_title }} &nbsp; MIT License &nbsp; 由 Flask 与 SQLite 构成</span>
-      <a class="footer__credit" href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">源代码托管在 GitHub</a>
+      <span class="footer__legal-links">
+        <a class="footer__credit" href="https://www.infowe.site/" target="_blank" rel="noopener">豪子 © infowe.site</a>
+        <span class="footer__dot" aria-hidden="true">·</span>
+        <span class="footer__ver">v{{ VERSION }}</span>
+        <span class="footer__dot" aria-hidden="true">·</span>
+        <a class="footer__credit" href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">源代码托管在 GitHub</a>
+      </span>
     </div>
   </div>
 </footer>

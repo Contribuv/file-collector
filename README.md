@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.4-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.5-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,13 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.6.5
+- **修复网关手机端列表行按下高亮**：按压块与分隔线统一为左右 12px 内缩、上下各留 6px 不压线；触屏点击后粘滞的整行方底色一并取消，只剩一层圆角高亮，不再出现「线短、底色宽」
+- **修复「操作」列溢出**：绝对定位后仍继承 `width:100%`，点击时向左多出 12px，是「底色比线宽」的另一来源；改为内容宽度，右缘与内缩线对齐
+- **使用说明目录**：手机端收成一张完整圆角卡片（浅底 + 细边），展开时列表与标题用一条内缩线分隔，不再「上圆下方」
+- **首页页脚**：新增「豪子 © infowe.site」链接与当前版本号，链接默认无下划线
+- **静态资源缓存**：从 7 天强缓存改为协商缓存（`no-cache` + ETag/304），并在 CSS 地址带构建号，修复「改了样式刷新看不到」的问题
 
 ### v2.6.4
 - **公开首页重做**：改为「产品说明书」式单页 —— 一屏首屏（左边说清是什么，右边是收集链接卡）加四节正文（两个页面、上传与预览、权限与安装、常见问题），去掉图片演示、统计卡与分区渐变光晕，整体高度压到 4.4 屏

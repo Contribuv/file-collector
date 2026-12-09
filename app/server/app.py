@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.6.4"
+VERSION = "2.6.5"
 
 # 模板目录指向 app/server/templates
 _TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
@@ -3039,10 +3039,12 @@ def fix_static_content_type(response):
         response.headers['Content-Type'] = 'text/css; charset=utf-8'
     elif ext in ('.js', '.mjs') and 'charset' not in current:
         response.headers['Content-Type'] = 'application/javascript; charset=utf-8'
-    # 静态资源强缓存：CSS/JS/字体/图片等 7 天缓存，HTML 不缓存
+    # 静态资源缓存：走 ETag/Last-Modified 协商（未改返回 304，开销很小）。
+    # 不再用 7 天 max-age 强缓存——升级前只改 CSS/JS 而版本号未变时，
+    # 浏览器会继续用旧文件，出现「改了看不到」的问题。
     if ext in _ESSENTIAL_MIMETYPES and ext not in ('.html', '.htm',):
         response.cache_control.public = True
-        response.cache_control.max_age = 3600 * 24 * 7
+        response.cache_control.max_age = 0
         response.headers['Vary'] = 'Accept-Encoding'
     return response
 

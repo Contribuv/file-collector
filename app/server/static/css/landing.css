@@ -493,7 +493,16 @@ footer.closing > .wrap { height: auto; display: block; }
   font-size: 12.5px;
   color: var(--muted);
 }
-.footer__credit { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.footer__credit { color: var(--muted); text-decoration: none; }
+.footer__credit:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.footer__legal-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+.footer__dot { color: var(--line-strong); }
+.footer__ver { font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------- 平板 */
 @media (min-width: 1024px) and (max-width: 1199px) {
@@ -584,7 +593,8 @@ footer.closing > .wrap { height: auto; display: block; }
   .closing__links .grid { row-gap: var(--s-6); }
   .closing__links .grid > div:first-child { grid-column: 1 / -1; }
   .closing__links .footer__col { grid-column: span 4; }
-  .footer__legal { margin-top: var(--s-6); }
+  .footer__legal { flex-direction: column; align-items: flex-start; gap: var(--s-3); margin-top: var(--s-6); }
+  .footer__legal-links { gap: 0 6px; }
 }
 
 /* ---------------------------------------------------------------- 暗色自适应

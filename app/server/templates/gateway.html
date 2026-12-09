@@ -22,8 +22,8 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261209b') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261209b') }}">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo_192.png', v=VERSION) }}">
 </head>
 <body data-gateway-prefix="{{ gateway_prefix }}" data-upload-base="{{ upload_base }}" data-is-fn-admin="{{ '1' if is_fn_admin else '0' }}" data-csrf-token="{{ csrf_token }}">
@@ -697,15 +697,19 @@ initFnOSTheme();
                     .doc-toc a:hover { text-decoration:underline; }
                     /* 移动端：目录收成一条「下拉按钮」，展开后是整块列表 */
                     @media (max-width: 640px) {
-                        .doc-toc { padding:0; border-left-width:1px; border-radius:10px; margin:0 0 16px; overflow:hidden; }
+                        /* 整块目录做成一张圆角卡片：浅底、细描边、内容裁在圆角内，
+                           头与列表同底，展开时用一条内缩线分隔，不会出现「上圆下方」 */
+                        .doc-toc { padding:0; border:1px solid var(--gw-border-light); border-radius:12px;
+                            margin:0 0 16px; overflow:hidden; background:var(--gw-fill-0); }
                         .doc-toc-head { display:flex; align-items:center; gap:8px; margin:0; padding:12px 14px;
                             font-size:13px; font-weight:600; color:var(--gw-text-primary);
-                            background:var(--gw-fill-0); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+                            background:transparent; cursor:pointer; -webkit-tap-highlight-color:transparent; }
                         .doc-toc-head span { flex:1; min-width:0; }
                         .doc-toc-chevron { display:block; width:16px; height:16px; flex:0 0 auto;
                             color:var(--gw-text-tertiary); transition:transform .18s ease; }
                         .doc-toc-check:checked ~ .doc-toc-head .doc-toc-chevron { transform:rotate(180deg); }
                         .doc-toc-check:not(:checked) ~ ol { display:none; }
+                        .doc-toc-check:checked ~ ol { border-top:1px solid var(--gw-border-light); }
                         .doc-toc ol { padding:6px 14px 10px 32px; }
                         .doc-toc li { margin:0; }
                         .doc-toc a { display:block; padding:7px 0; }

@@ -458,7 +458,13 @@ table.gwa-table {
     transition: background .12s ease;
 }
 
-.gwa-table .gwa-folder-row:hover td,
+/* 悬停底色只给真指针设备：触屏点一下后 :hover 会粘滞在行上，
+   td 的方角底色与行两端内缩的圆角按压层叠成两层，上下边缘对不齐 */
+@media (hover: hover) {
+    .gwa-table .gwa-folder-row:hover td {
+        background: var(--gw-accent-bg);
+    }
+}
 .gwa-table .gwa-folder-row:focus-visible td {
     background: var(--gw-accent-bg);
 }
@@ -2759,7 +2765,9 @@ textarea.form-input {
         isolation: isolate;
     }
 
-    /* 只保留一条线：基线里的整行 border-top 全部去掉，改由 ::before 画内缩 hairline */
+    /* 只保留一条线：基线里的整行 border-top 全部去掉，改由 ::before 画内缩 hairline。
+       线压在按压块之下（z-index 更低），按住整行时块把线一起盖住，
+       不会出现「线从块中间穿过去」的错位 */
     .gwa-table tr + tr {
         border-top: none;
     }
@@ -2773,14 +2781,16 @@ textarea.form-input {
         height: 1px;
         background: var(--gw-border-light);
         pointer-events: none;
+        z-index: -2;
     }
 
-    /* 按压高亮：与分隔线同为 12px 内缩的圆角块，
-       不再是整行铺满的方底色，点下去线与底的边缘完全对齐 */
+    /* 按压高亮：与分隔线同为 12px 内缩的圆角块。
+       上下各留 6px，让行顶 hairline 与块彻底分开——线完整露在块外，
+       按住时是一块独立的圆角矩形，既不会被线穿过，也不会盖住线 */
     .gwa-table tbody tr::after {
         content: "";
         position: absolute;
-        inset: 0 12px;
+        inset: 6px 12px;
         border-radius: 8px;
         background: transparent;
         pointer-events: none;
@@ -3112,7 +3122,10 @@ textarea.form-input {
 }
 
 @media (max-width: 900px) {
-    /* 5) 「操作」按钮提到主信息行右上角：不再独占一行，行高从 105~123px 降到 60~80px */
+    /* 5) 「操作」按钮提到主信息行右上角：不再独占一行，行高从 105~123px 降到 60~80px。
+       注意 width:auto —— 基础规则给所有 td 设了 width:100%，绝对定位后它会按
+       整行宽度撑开、再被 right:12px 往左顶出 12px，点击染色时左边就多出一块，
+       看起来「线短、底色宽」。这里收成内容宽度，右缘仍与内缩 12px 的线对齐 */
     #section-dashboard .gwa-table td.gwa-col-actions,
     #section-records .gwa-table td.gwa-col-actions,
     #section-links .gwa-table td.gwa-col-actions,
@@ -3120,6 +3133,8 @@ textarea.form-input {
         position: absolute;
         top: 10px;
         right: 12px;
+        left: auto;
+        width: auto;
         margin: 0;
         padding: 0;
     }

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.7-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.8-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,11 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.6.8
+- **「运行平台」显示飞牛系统版本**：后端通过 Unix Socket 调用飞牛开放接口 `trim.system.getPlatformConfig`，环境信息里显示为 `fnOS 1.2.0401 / x86_64`；`config/resource` 已声明对应 `api-scope`
+- **安全与回退**：token 只从应用进程的 `TRIM_API_TOKEN` 读取，不下发前端；非飞牛环境、接口不可用或未授权时自动回退为「系统 / 架构」，调用失败不影响页面
+- **缓存**：版本号读到后缓存 1 小时，未读到时 60 秒重试，避免每次打开页面都请求系统接口
 
 ### v2.6.7
 - **新增「反馈建议」**：桌面侧栏和手机「更多」抽屉都能进入；页面只展示开发者邮箱和环境信息，反馈由用户用自己的邮箱发送，页面不发任何网络请求、不上传任何数据

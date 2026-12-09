@@ -1,1 +1,17 @@
-{"data-share": {"shares": [{"name": "file-collector", "permission": {"rw": ["file-collector_user"]}}]}}
+{
+  "api-scope": [
+    "trim.system.getPlatformConfig"
+  ],
+  "data-share": {
+    "shares": [
+      {
+        "name": "file-collector",
+        "permission": {
+          "rw": [
+            "file-collector_user"
+          ]
+        }
+      }
+    ]
+  }
+}

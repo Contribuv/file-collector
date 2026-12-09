@@ -131,11 +131,75 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.6.7"
+VERSION = "2.6.8"
+
+
+_FNOS_VERSION_CACHE = {'value': '', 'ts': 0.0}
+_FNOS_VERSION_TTL_OK = 3600      # 读到版本号后缓存 1 小时
+_FNOS_VERSION_TTL_EMPTY = 60     # 未读到时 1 分钟后重试，避免临时失败长期生效
+
+
+def get_fnos_system_version():
+    """读取飞牛系统版本号（trim.system.getPlatformConfig）。
+
+    后端 API 只能通过 Unix Socket 调用，token 由系统在启动应用脚本时
+    注入到环境变量 TRIM_API_TOKEN。非飞牛环境或调用失败时返回空字符串，
+    调用方自行回退到通用平台信息。
+    """
+    now = time.time()
+    cached = _FNOS_VERSION_CACHE
+    ttl = _FNOS_VERSION_TTL_OK if cached['value'] else _FNOS_VERSION_TTL_EMPTY
+    if cached['ts'] and now - cached['ts'] < ttl:
+        return cached['value']
+
+    version = ''
+    try:
+        token = (os.environ.get('TRIM_API_TOKEN') or '').strip()
+        sock_path = (os.environ.get('TRIM_API_SOCKET') or
+                     '/var/run/trim_open_gateway_apiscope.socket')
+        if token and os.path.exists(sock_path):
+            import socket as _socket
+            import http.client as _http
+
+            class _UnixHTTPConnection(_http.HTTPConnection):
+                def connect(self):
+                    sock = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
+                    sock.settimeout(self.timeout)
+                    sock.connect(sock_path)
+                    self.sock = sock
+
+            body = json.dumps({
+                'reqId': str(int(now * 1000)),
+                'req': 'trim.system.getPlatformConfig',
+                'appName': 'file-collector',
+                'data': {},
+            })
+            conn = _UnixHTTPConnection('localhost', timeout=2)
+            try:
+                conn.request('POST', '/api/v1/trimapp', body=body, headers={
+                    'Content-Type': 'application/json',
+                    'Authorization': f'Bearer {token}',
+                })
+                resp = conn.getresponse()
+                raw = resp.read()
+                payload = json.loads(raw or b'{}')
+                if isinstance(payload, dict) and payload.get('code') == 0:
+                    data = payload.get('data') or {}
+                    version = str(data.get('systemVersion') or '').strip()
+                else:
+                    logger.warning(f'读取飞牛系统版本失败: {raw[:200]!r}')
+            finally:
+                conn.close()
+    except Exception as e:
+        logger.warning(f'读取飞牛系统版本异常: {e}')
+
+    cached['value'] = version
+    cached['ts'] = now
+    return version
 
 
 def get_platform_label():
-    """返回给用户/开发者看的运行平台，例如「Linux / ARM64」。"""
+    """返回给用户/开发者看的运行平台，例如「fnOS 1.2.0401 / x86_64」。"""
     import platform as _platform
     machine = (_platform.machine() or '').lower()
     if machine in ('x86_64', 'amd64'):
@@ -146,6 +210,10 @@ def get_platform_label():
         arch = 'ARM'
     else:
         arch = machine or 'unknown'
+
+    fnos_version = get_fnos_system_version()
+    if fnos_version:
+        return f'fnOS {fnos_version} / {arch}'
     return f'{_platform.system() or "Linux"} / {arch}'
 
 # 模板目录指向 app/server/templates

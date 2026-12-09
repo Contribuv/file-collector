@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.6.8"
+VERSION = "2.6.9"
 
 
 _FNOS_VERSION_CACHE = {'value': '', 'ts': 0.0}
@@ -140,12 +140,18 @@ _FNOS_VERSION_TTL_EMPTY = 60     # 未读到时 1 分钟后重试，避免临时
 
 
 def get_fnos_system_version():
-    """读取飞牛系统版本号（trim.system.getPlatformConfig）。
+    """读取飞牛系统版本号。
 
-    后端 API 只能通过 Unix Socket 调用，token 由系统在启动应用脚本时
-    注入到环境变量 TRIM_API_TOKEN。非飞牛环境或调用失败时返回空字符串，
+    优先使用系统注入的环境变量 TRIM_SYS_VERSION（最可靠，不需要 token 和
+    socket 权限）；没有时再通过 Unix Socket 调用后端 API
+    trim.system.getPlatformConfig 兜底。非飞牛环境或调用失败时返回空字符串，
     调用方自行回退到通用平台信息。
     """
+    # 1) 系统上下文环境变量：飞牛拉起应用时直接注入
+    env_version = (os.environ.get('TRIM_SYS_VERSION') or '').strip()
+    if env_version:
+        return env_version
+
     now = time.time()
     cached = _FNOS_VERSION_CACHE
     ttl = _FNOS_VERSION_TTL_OK if cached['value'] else _FNOS_VERSION_TTL_EMPTY
@@ -171,7 +177,7 @@ def get_fnos_system_version():
             body = json.dumps({
                 'reqId': str(int(now * 1000)),
                 'req': 'trim.system.getPlatformConfig',
-                'appName': 'file-collector',
+                'appName': os.environ.get('TRIM_APPNAME') or 'file-collector',
                 'data': {},
             })
             conn = _UnixHTTPConnection('localhost', timeout=2)
@@ -211,7 +217,7 @@ def get_platform_label():
     else:
         arch = machine or 'unknown'
 
-    fnos_version = get_fnos_system_version()
+    fnos_version = re.sub(r'^fnos\s+', '', get_fnos_system_version().strip(), flags=re.I)
     if fnos_version:
         return f'fnOS {fnos_version} / {arch}'
     return f'{_platform.system() or "Linux"} / {arch}'

@@ -22,8 +22,8 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261209u') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261209u') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261209v') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261209v') }}">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo_192.png', v=VERSION) }}">
 </head>
 <body data-gateway-prefix="{{ gateway_prefix }}" data-upload-base="{{ upload_base }}" data-is-fn-admin="{{ '1' if is_fn_admin else '0' }}" data-csrf-token="{{ csrf_token }}" data-version="{{ version }}" data-platform="{{ platform_label }}" data-local-url="http://{{ local_ip }}:{{ local_port }}/" data-public-url="{{ public_url or '' }}">
@@ -59,6 +59,8 @@
 // 函数定义在全局作用域，后续 toggleTheme 等依赖它们
 // 手动主题持久化于 localStorage 'gateway-theme'（'dark'/'light'，选「跟随飞牛」时移除）
 let trimSdk = null;
+// 飞牛系统版本号：前端 SDK 读取到的 systemVersion，作为后端取不到时的兜底
+let fnosSystemVersion = '';
 
 function applyTheme(theme) {
     if (theme !== 'dark' && theme !== 'light') theme = 'light';
@@ -119,6 +121,10 @@ async function initFnOSTheme() {
         trimSdk = sdk;
 
         const config = await sdk.getPlatformConfig();
+        if (config && config.systemVersion) {
+            fnosSystemVersion = String(config.systemVersion);
+            renderFeedbackEnv();
+        }
         if (config && (config.theme === 'dark' || config.theme === 'light')) {
             // 拿到过一次 SDK 真实主题即视为飞牛侧已提供主题来源
             fnThemeSource = true;
@@ -145,6 +151,10 @@ async function initFnOSTheme() {
                 pollInFlight = true;
                 try {
                     const c = await sdk.getPlatformConfig();
+                    if (c && c.systemVersion && String(c.systemVersion) !== fnosSystemVersion) {
+                        fnosSystemVersion = String(c.systemVersion);
+                        renderFeedbackEnv();
+                    }
                     if (c && (c.theme === 'dark' || c.theme === 'light') && !themeLocked()) {
                         const cur = document.documentElement.getAttribute('data-theme');
                         if (cur !== c.theme) {
@@ -1731,14 +1741,27 @@ function rpCopyUrl() {
 // ============================================================
 const FEEDBACK_EMAIL = 'website@infowe.site';
 
+function feedbackFnosInfo() {
+    let ver = fnosSystemVersion;
+    const platform = (document.body.dataset.platform || '').trim();
+    if (!ver) {
+        // 后端标签形如「fnOS 1.2.0401 / x86_64」
+        const m = platform.match(/fnOS\s+([0-9A-Za-z._-]+)/i);
+        if (m) ver = m[1];
+    }
+    if (!ver) return '未知';
+    const archMatch = platform.match(/\/\s*([^/]+)$/);
+    const arch = archMatch ? archMatch[1].trim() : '';
+    return arch ? ver + '（' + arch + '）' : ver;
+}
+
 function feedbackEnvText() {
     const version = document.body.dataset.version || '';
-    const platform = document.body.dataset.platform || '';
     const localUrl = (document.body.dataset.localUrl || '').trim();
     const publicUrl = (document.body.dataset.publicUrl || '').trim().replace(/\/+$/, '');
     const lines = [
         '应用版本：' + version,
-        '运行平台：' + (platform || '未知'),
+        '飞牛版本：' + feedbackFnosInfo(),
         '应用地址：' + (localUrl || '未知'),
     ];
     if (publicUrl) lines.push('公网地址：' + publicUrl);

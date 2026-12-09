@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.8-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.6.9-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,10 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.6.9
+- **修复「飞牛版本」取不到**：优先读取飞牛注入的 `TRIM_SYS_VERSION`，未注入时回退开放接口 `trim.system.getPlatformConfig`，再回退前端 SDK 的 `systemVersion`；之前只走接口，接口未返回时直接回退成 `Linux / x86_64`
+- **文案调整**：反馈建议页的「运行平台」改为「飞牛版本」，显示为 `1.2.0401（x86_64）`，取不到时显示「未知」
 
 ### v2.6.8
 - **「运行平台」显示飞牛系统版本**：后端通过 Unix Socket 调用飞牛开放接口 `trim.system.getPlatformConfig`，环境信息里显示为 `fnOS 1.2.0401 / x86_64`；`config/resource` 已声明对应 `api-scope`

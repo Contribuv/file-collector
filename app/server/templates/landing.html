@@ -1,319 +1,474 @@
-<!doctype html>
-<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="tonal" data-motion>
+﻿<!doctype html>
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ site_title }} · 自托管的文件收集页</title>
-<meta name="description" content="文件收集器是装在飞牛 fnOS 上的自托管收集页：一个链接收齐上传，支持 Office、PDF、图片与音视频预览，文件始终保存在自己的 NAS。">
+<title>文件收集器 · 自托管的文件收集页</title>
+<meta name="description" content="装在飞牛 fnOS 上的文件收集页。发一条链接收文件，支持 Office、PDF、图片和音视频预览，文件留在自己的 NAS。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{{ site_title }} · 自托管的文件收集页">
-<meta property="og:description" content="建一个链接发出去，对方填上名字就能上传。预览、下载、打包，都在自己的 NAS 上完成。">
+<meta property="og:title" content="文件收集器 · 自托管的文件收集页">
+<meta property="og:description" content="发一条链接，对方填个昵称就能上传。预览、下载、打包都在自己的 NAS 上。">
 <meta property="og:image" content="{{ url_for('static', filename='img/landing/app-dashboard.webp', v=VERSION) }}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b101a" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
+<meta name="theme-color" content="#1b1b1f">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="{{ url_for('static', filename='favicon.ico', v=VERSION) }}" type="image/x-icon">
 <link rel="preload" href="{{ url_for('static', filename='fonts/geist/geist-latin.woff2', v=VERSION) }}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ url_for('static', filename='vendor/taste/system.css', v=VERSION) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='vendor/taste/ui/cards.css', v=VERSION) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='vendor/taste/motion/motion.css', v=VERSION) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='vendor/taste/layout/layout.css', v=VERSION) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v=VERSION, b='20261209c') }}">
-<script>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)</script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe')},2500)</script>
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/taste/moments/moments.js', v=VERSION) }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/taste/moments/lib.js', v=VERSION) }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/taste/moments/cursor-spotlight/moment.js', v=VERSION) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v=VERSION, b='20261211n') }}">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('fc-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q === 'light' || q === 'dark') document.documentElement.dataset.theme = q;
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
-
 <header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">跳到正文</a>
-    <a class="nav__logo" href="#top">
-      <img src="{{ url_for('static', filename='img/logo-mark-64.png', v=VERSION) }}" width="28" height="28" alt="">
-      {{ site_title }}
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="shell nav__inner">
+    <a class="brand" href="#main" aria-label="文件收集器 首页">
+      <img class="brand__mark" src="{{ url_for('static', filename='img/logo-mark-96.png', v=VERSION) }}" width="28" height="28" alt="">
+      <span class="brand__name">文件收集器</span>
     </a>
-    <nav class="nav__links" aria-label="主导航">
-      <div class="nav__item"><a class="nav__link" href="#product">两个页面</a></div>
-      <div class="nav__item"><a class="nav__link" href="#upload">上传</a></div>
-      <div class="nav__item"><a class="nav__link" href="#control">权限与安装</a></div>
-      <div class="nav__item"><a class="nav__link" href="#faq">常见问题</a></div>
+
+    <nav class="nav__menu" id="nav-menu" aria-label="主导航">
+      <a href="#features">功能</a>
+      <a href="#preview">界面</a>
+      <a href="#install">安装</a>
+      <a href="#faq">常见问题</a>
     </nav>
-    <div class="nav__actions">
-      <a class="nav__link" href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn--primary" href="{{ url_for('admin_dashboard') }}">进入管理后台</a>
+
+    <div class="nav__right">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </button>
+      <a class="nav__text" href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn--primary btn--sm" href="{{ url_for('admin_dashboard') }}">进入管理后台</a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="打开菜单">
+        <span></span><span></span>
+      </button>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="菜单">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
   </div>
 </header>
 
-<main id="top">
+<main id="main">
 
-  <section class="hero hero--sheet hero--word" data-enter aria-labelledby="hero-h">
-    <div class="wrap">
-      <div class="hero__inner hero-text">
-        <div class="hero__copy">
-          <p class="kicker">飞牛 fnOS 应用 · 自托管</p>
-          <h1 id="hero-h">把文件收进<br>一个链接里。</h1>
-          <p class="lead">建一个收集链接发到群里，对方填上名字就能上传。预览、下载、打包都在后台完成，文件始终留在自己的 NAS 上。</p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="{{ url_for('admin_dashboard') }}">进入管理后台<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-            <a class="hero__link" href="#control">查看安装方式<span aria-hidden="true">→</span></a>
+  <section class="sec" id="features">
+    <div class="shell">
+      <header class="sec__head sec__head--intro">
+        <h1>收文件，一条链接的事</h1>
+        <p>发到群里，对方填个昵称就能传。文件直接进你的 NAS，不经过网盘。</p>
+      </header>
+
+      <article class="intro-card" aria-labelledby="intro-title">
+        <div class="intro-card__copy">
+          <span class="intro-card__eyebrow">适用场景</span>
+          <h2 id="intro-title">收作业、收照片、收材料</h2>
+          <p>建一条链接发到群里，对方填个昵称上传。文件按人分好，留在你的 NAS。</p>
+          <div class="intro-card__tags" aria-label="产品特点">
+            <span>不用注册</span>
+            <span>链接会过期</span>
+            <span>按人分文件夹</span>
+            <span>文件不中转</span>
           </div>
-          <dl class="hero__facts">
-            <div><dt>单文件</dt><dd>最高 64 GB</dd></div>
-            <div><dt>大文件</dt><dd>断点续传</dd></div>
-            <div><dt>存储</dt><dd>NAS 本地</dd></div>
-          </dl>
+          <a class="intro-card__link" href="#install">看怎么安装 <span aria-hidden="true">→</span></a>
         </div>
+        <ol class="intro-flow" aria-label="使用流程">
+          <li class="intro-flow__step">
+            <span class="intro-flow__num" aria-hidden="true">1</span>
+            <div>
+              <strong>建链接</strong>
+              <p>设通行证和有效期，发到群里。</p>
+            </div>
+          </li>
+          <li class="intro-flow__step">
+            <span class="intro-flow__num" aria-hidden="true">2</span>
+            <div>
+              <strong>对方上传</strong>
+              <p>填个昵称就能传，手机电脑都行。</p>
+            </div>
+          </li>
+          <li class="intro-flow__step">
+            <span class="intro-flow__num" aria-hidden="true">3</span>
+            <div>
+              <strong>你这边收</strong>
+              <p>按人分好，图片、PDF、视频直接看。</p>
+            </div>
+          </li>
+        </ol>
+      </article>
 
-        <div class="hero__card">
-          <article class="linkcard" aria-label="收集链接示意" data-moment="cursor-spotlight" data-moment-opts='{"rest":[0.78,0.16],"radius":320}'>
-            <div class="linkcard__top">
-              <span class="linkcard__label">收集链接</span>
-              <span class="linkcard__state"><i aria-hidden="true"></i>已启用</span>
-            </div>
-            <p class="linkcard__url">NAS-IP:5557/collect/<b>2026-审计</b></p>
-            <div class="linkcard__doors">
-              <div class="door">
-                <p class="door__name">收集页</p>
-                <p class="door__role">给上传的人</p>
-                <dl>
-                  <div><dt>通行证</dt><dd>密码，或公开访问</dd></div>
-                  <div><dt>上传</dt><dd>拖拽、批量、整个文件夹</dd></div>
-                  <div><dt>有效期</dt><dd>到期自动失效</dd></div>
-                </dl>
-              </div>
-              <div class="door">
-                <p class="door__name">分享页</p>
-                <p class="door__role">给下载的人</p>
-                <dl>
-                  <div><dt>通行证</dt><dd>独立设置，或复用收集页</dd></div>
-                  <div><dt>下载</dt><dd>单个下载，或按人打包</dd></div>
-                  <div><dt>有效期</dt><dd>单独设置，互不影响</dd></div>
-                </dl>
-              </div>
-            </div>
-            <p class="linkcard__foot">
-              <span>同一个文件夹</span>
-              <span>在线预览</span>
-              <span>打包下载</span>
-            </p>
-          </article>
-        </div>
+      <div class="fgrid">
+        <article class="fcard">
+          <span class="ficon ficon--blue" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg></span>
+          <h3>发一条链接</h3>
+          <p>群里丢一条链接，对方填昵称就能传。</p>
+        </article>
+
+        <article class="fcard">
+          <span class="ficon ficon--cyan" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+          <h3>按人分文件夹</h3>
+          <p>每个昵称一个目录，交了什么打开就清楚。</p>
+        </article>
+
+        <article class="fcard">
+          <span class="ficon ficon--indigo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+          <h3>断了接着传</h3>
+          <p>TUS 分片上传，单文件 0.01–64&nbsp;GB，断网后从断点继续。</p>
+        </article>
+
+        <article class="fcard">
+          <span class="ficon ficon--amber" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <h3>在线预览</h3>
+          <p>PDF、Office、图片、音视频在浏览器里直接打开。</p>
+        </article>
+
+        <article class="fcard">
+          <span class="ficon ficon--green" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14v12H5a2 2 0 0 0-2 2Z"/><path d="M3 19h16"/><path d="M12 8v6"/><path d="m9.5 11.5 2.5 2.5 2.5-2.5"/></svg></span>
+          <h3>一键打包</h3>
+          <p>分享页可单独设通行证和有效期，也能按人打成 zip。</p>
+        </article>
+
+        <article class="fcard">
+          <span class="ficon ficon--pink" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+          <h3>文件留在本地</h3>
+          <p>数据库和上传目录都在 fnOS 共享目录，升级重装不丢。</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="chapter" id="product" aria-labelledby="product-h">
-    <div class="wrap">
-      <header class="chap">
-        <div class="chap__title">
-          <p class="kicker">两个页面</p>
-          <h2 id="product-h">一个链接，两扇门。</h2>
-        </div>
-        <p class="chap__note">收集页给上传的人，分享页给下载的人。通行证、有效期分别设，文件是同一份。</p>
-      </header>
-
-      <table class="doors">
-        <caption class="sr-only">收集页与分享页的差别</caption>
-        <thead>
-          <tr>
-            <th scope="col">设置</th>
-            <th scope="col"><span class="doors__name">收集页</span><span class="doors__hint">给上传的人</span></th>
-            <th scope="col"><span class="doors__name">分享页</span><span class="doors__hint">给下载的人</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">通行证</th><td data-door="收集页">独立密码，或空通行证公开访问</td><td data-door="分享页">独立密码，或直接复用收集页的</td></tr>
-          <tr><th scope="row">有效期</th><td data-door="收集页">到期自动失效，不用手动停用</td><td data-door="分享页">单独设置，两边互不影响</td></tr>
-          <tr><th scope="row">上传</th><td data-door="收集页">拖拽、批量、整个文件夹；按上传者分文件夹</td><td data-door="分享页" class="doors__none">不开放</td></tr>
-          <tr><th scope="row">下载</th><td data-door="收集页" class="doors__none">不开放</td><td data-door="分享页">单个下载，或按上传者打包</td></tr>
-          <tr><th scope="row">文件</th><td colspan="2">同一个文件夹：收集页收到的文件，分享页立刻能看到</td></tr>
-        </tbody>
-      </table>
-      <p class="doors__note">两扇门也可以只开一扇：只收集，或只分享。新建、启停、复制地址，都在后台「收集链接」里。</p>
-    </div>
-  </section>
-
-  <section class="chapter" id="upload" aria-labelledby="upload-h">
-    <div class="wrap">
-      <header class="chap">
-        <div class="chap__title">
-          <p class="kicker">上传与预览</p>
-          <h2 id="upload-h">上传这件事，<br class="only-m">不该教第二遍。</h2>
-        </div>
-        <p class="chap__note">链接发出去，界面会告诉他们怎么传。大文件断在 90%，也不用从头发。</p>
-      </header>
-
-      <div class="split">
-        <div class="split__main">
-          <p class="pull">64 GB 的文件，<br>从 90% 接着传。</p>
-          <dl class="specs">
-            <div><dt>单文件上限</dt><dd>64<span>GB</span></dd></div>
-            <div><dt>分片大小</dt><dd>5<span>MB</span></dd></div>
-            <div><dt>并发上传</dt><dd>3<span>路</span></dd></div>
-            <div><dt>数量上限</dt><dd>0<span>不限</span></dd></div>
-          </dl>
-        </div>
-        <ul class="rows split__side">
-          <li>
-            <span class="rows__name">断点续传</span>
-            <span class="rows__value">TUS</span>
-            <p>超过 5 MB 自动分片，一片 5 MB、3 路并发；断网或关掉页面，回来从断点继续。</p>
-          </li>
-          <li>
-            <span class="rows__name">大小与数量</span>
-            <span class="rows__value">按链接设置</span>
-            <p>单文件 0.01–64 GB，数量上限填 0 表示不限；两者都能事后改。</p>
-          </li>
-          <li>
-            <span class="rows__name">上传者</span>
-            <span class="rows__value">按人归档</span>
-            <p>填写昵称后按人建文件夹，每个人的配额独立计算；分享页按上传者折叠展示。</p>
-          </li>
-          <li>
-            <span class="rows__name">在线预览</span>
-            <span class="rows__value">本地渲染</span>
-            <p>PDF、Office、图片、视频、音频与 TXT 直接在浏览器里打开，文件不经第三方服务器。</p>
-          </li>
+  <section class="sec preview" id="preview">
+    <div class="shell preview__grid">
+      <div class="preview__copy">
+        <h2>后台就在浏览器里</h2>
+        <p>手机和电脑用同一套界面。</p>
+        <ul class="preview__list">
+          <li><b>收集链接</b><span>状态、配额、通行证、有效期。</span></li>
+          <li><b>上传记录</b><span>按链接和上传者筛选，预览或打包。</span></li>
+          <li><b>在线预览</b><span>PDF、Office、图片、音视频。</span></li>
         </ul>
       </div>
+
+      <figure class="browser">
+        <div class="browser__bar" aria-hidden="true">
+          <span class="browser__dots"><i></i><i></i><i></i></span>
+          <span class="browser__url">http://NAS-IP:5557/admin</span>
+          <span class="browser__more"></span>
+        </div>
+
+        <div class="app-shot" aria-hidden="true">
+          <div class="app-shot__top">
+            <span class="app-shot__brand">
+              <img src="{{ url_for('static', filename='img/logo-mark-96.png', v=VERSION) }}" width="18" height="18" alt="">
+              文件收集器
+            </span>
+            <span class="app-shot__user">
+              <span class="app-shot__avatar">A</span>
+              admin
+              <span class="app-shot__out">退出</span>
+            </span>
+          </div>
+
+          <div class="app-shot__tabs">
+            <span class="is-on">信息面板</span>
+            <span>收集链接</span>
+            <span>文件记录</span>
+            <span>用户管理</span>
+            <span>收集设置</span>
+          </div>
+
+          <div class="app-shot__body">
+            <div class="app-shot__stats">
+              <div class="app-stat">
+                <span class="app-stat__k">收集链接</span>
+                <b class="app-stat__v">5</b>
+                <span class="app-stat__d"><i class="dot dot--on"></i>5 条启用中</span>
+              </div>
+              <div class="app-stat">
+                <span class="app-stat__k">上传总数</span>
+                <b class="app-stat__v">128</b>
+                <span class="app-stat__d">来自 24 位上传者</span>
+              </div>
+              <div class="app-stat">
+                <span class="app-stat__k">今日上传</span>
+                <b class="app-stat__v">12</b>
+                <span class="app-stat__d">最近一次 10:24</span>
+              </div>
+            </div>
+
+            <div class="app-shot__panel">
+              <div class="app-shot__panelhead">
+                <b>最近上传</b>
+                <span>查看全部</span>
+              </div>
+
+              <div class="app-file">
+                <span class="app-file__ic"><img src="{{ url_for('static', filename='img/pdf.svg', v=VERSION) }}" width="16" height="16" alt=""></span>
+                <span class="app-file__name">年度审计资料.pdf</span>
+                <span class="app-file__who">王敏</span>
+                <span class="app-file__size">2.4 MB</span>
+                <span class="app-file__time">10:24</span>
+              </div>
+              <div class="app-file">
+                <span class="app-file__ic"><img src="{{ url_for('static', filename='img/excel.svg', v=VERSION) }}" width="16" height="16" alt=""></span>
+                <span class="app-file__name">供应商报价单.xlsx</span>
+                <span class="app-file__who">李诚</span>
+                <span class="app-file__size">486 KB</span>
+                <span class="app-file__time">09:58</span>
+              </div>
+              <div class="app-file">
+                <span class="app-file__ic"><img src="{{ url_for('static', filename='img/archive.svg', v=VERSION) }}" width="16" height="16" alt=""></span>
+                <span class="app-file__name">作品集-2026.zip</span>
+                <span class="app-file__who">陈一</span>
+                <span class="app-file__size">118 MB</span>
+                <span class="app-file__time">昨天</span>
+              </div>
+              <div class="app-file">
+                <span class="app-file__ic"><img src="{{ url_for('static', filename='img/psd.svg', v=VERSION) }}" width="16" height="16" alt=""></span>
+                <span class="app-file__name">发布会主视觉.psd</span>
+                <span class="app-file__who">赵晓</span>
+                <span class="app-file__size">64.2 MB</span>
+                <span class="app-file__time">昨天</span>
+              </div>
+
+              <div class="app-shot__foot">共 128 个文件 · 按上传时间排序</div>
+            </div>
+          </div>
+        </div>
+      </figure>
     </div>
   </section>
 
-  <section class="chapter" id="control" aria-labelledby="control-h">
-    <div class="wrap">
-      <header class="chap">
-        <div class="chap__title">
-          <p class="kicker">权限与安装</p>
-          <h2 id="control-h">谁能看、谁能传，<br class="only-m">你来定。</h2>
-        </div>
-        <p class="chap__note">每个链接一套权限，用户和邀请码归管理员管。装一次，之后都在应用里升级。</p>
+  <section class="sec" id="deploy">
+    <div class="shell">
+      <header class="sec__head">
+        <h2>怎么装都行</h2>
+        <p>装在 fnOS 上最省事；临时用可以只开网页；要改代码就跑源码。</p>
       </header>
 
-      <div class="split">
-        <ul class="rows split__main">
-          <li><span class="rows__name">双通行证</span><p>收集页与分享页各一个密码，可设空通行证公开访问；分享页还能回退复用收集页的密码。</p></li>
-          <li><span class="rows__name">独立有效期</span><p>两边分别设到期时间，到点自动失效，不必手动停用。</p></li>
-          <li><span class="rows__name">角色与邀请码</span><p>管理员与普通用户两级；邀请码可设有效期，用户能启停、重置密码。</p></li>
-          <li><span class="rows__name">数据与备份</span><p>SQLite 与上传目录都在 fnOS 共享目录，升级保留；导入数据库前自动校验并备份旧库。</p></li>
-        </ul>
-
-        <aside class="install ground-inverse split__side" aria-labelledby="install-h">
-          <p class="kicker">安装</p>
-          <h3 id="install-h">三步装到飞牛 NAS。</h3>
-          <ol class="install__steps">
-            <li><span class="step-num">1</span><span>在应用管理里选「手动安装」，挑 <code>.fpk</code> 文件。</span></li>
-            <li><span class="step-num">2</span><span>填管理员账号、密码、昵称、邮箱与端口，默认 <code>5557</code>。</span></li>
-            <li><span class="step-num">3</span><span>从桌面打开，或访问 <code>http://NAS-IP:5557/admin</code>。</span></li>
-          </ol>
-          <ul class="install__spec">
-            <li><span>平台</span><span>x86 / ARM</span></li>
-            <li><span>格式</span><span>.fpk</span></li>
-            <li><span>许可</span><span>MIT</span></li>
-          </ul>
-          <a class="btn btn--primary" href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">查看安装文档<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-        </aside>
+      <div class="dgrid">
+        <article class="dcard">
+          <div class="dcard__top"><span class="dicon" aria-hidden="true">fn</span><span class="dtag">推荐</span></div>
+          <h3>飞牛 fnOS</h3>
+          <p>原生 .fpk，桌面图标进入，随应用商店升级。</p>
+          <p class="dcard__meta">x86 / ARM · 端口 5557</p>
+        </article>
+        <article class="dcard">
+          <div class="dcard__top"><span class="dicon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg></span></div>
+          <h3>浏览器</h3>
+          <p>打开 <code>http://NAS-IP:5557/admin</code> 就是后台，不用安装。</p>
+          <p class="dcard__meta">Web · 无需安装</p>
+        </article>
+        <article class="dcard">
+          <div class="dcard__top"><span class="dicon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg></span></div>
+          <h3>源码</h3>
+          <p>Flask + SQLite，Python 3.11 可运行，MIT 许可。</p>
+          <p class="dcard__meta">Python 3.11 · MIT</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="chapter" id="faq" aria-labelledby="faq-h">
-    <div class="wrap">
-      <header class="chap">
-        <div class="chap__title">
-          <p class="kicker"><svg class="chap__mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" focusable="false"><path d="M4.6 7A2.6 2.6 0 0 1 7.2 4.4h11.6A2.6 2.6 0 0 1 21.4 7v7.6a2.6 2.6 0 0 1-2.6 2.6h-7.3L7.4 21v-3.8h-.2a2.6 2.6 0 0 1-2.6-2.6z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.7 9.7c.1-.9.9-1.5 1.8-1.5 1 0 1.8.6 1.8 1.5 0 1.3-1.9 1.4-1.9 2.9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12.4" cy="14.7" r=".85" fill="currentColor"/></svg>常见问题</p>
-          <h2 id="faq-h">装之前，你可能想问。</h2>
-        </div>
-        <p class="chap__note">关于平台、账号、存储和预览的七件事。</p>
+  <section class="sec note">
+    <div class="shell note__inner">
+      <span class="note__quote" aria-hidden="true">“</span>
+      <blockquote>文件不该为了传一次，就落到别人的服务器上。</blockquote>
+      <p>不用注册，也不用买容量。链接到期失效，文件留在你的目录，删不删你决定。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="install">
+    <div class="shell">
+      <header class="sec__head">
+        <h2>三步装好</h2>
+        <p>手动安装 .fpk，向导里填管理员账号和端口。</p>
       </header>
 
-      <div class="faq2">
-        <details>
-          <summary>只能装在飞牛 fnOS 上吗？</summary>
-          <p>发布形式是 fnOS 原生应用（.fpk），支持 x86 与 ARM。源码是 Flask，Python 3.11 环境也能直接运行；Docker 版已停止更新。</p>
-        </details>
-        <details>
-          <summary>上传的人要注册账号吗？</summary>
-          <p>不用。打开收集链接，通过通行证（或公开链接）后填上昵称就能传。昵称用来分文件夹、算配额。</p>
-        </details>
-        <details>
-          <summary>文件最后存在哪？</summary>
-          <p>fnOS 的共享数据目录，SQLite 记录链接与上传。升级、重装都保留；卸载时可以选是否删除数据库。</p>
-        </details>
-        <details>
-          <summary>升级会丢数据吗？</summary>
-          <p>不会。在应用商店点升级，数据库与上传目录都在共享目录里，升级向导会自动预填当前端口。</p>
-        </details>
-        <details>
-          <summary>单文件能有多大？</summary>
-          <p>0.01 到 64 GB，硬上限 64 GB。大文件走 TUS 分片，断网后从断点继续，不用重传。</p>
-        </details>
-        <details>
-          <summary>分享页能设密码和有效期吗？</summary>
-          <p>能。收集页和分享页各有独立通行证（密码或空通行证）与独立有效期；分享页还可以复用收集页密码。</p>
-        </details>
-        <details>
-          <summary>预览支持哪些格式？</summary>
-          <p>PDF、Office（DOCX/XLSX/PPTX/CSV）、图片（含 HEIC）、视频、音频与 TXT。全部本地渲染，文件不出 NAS。</p>
-        </details>
+      <ol class="steps">
+        <li class="step">
+          <span class="step__num">01</span>
+          <h3>下载 .fpk</h3>
+          <p>GitHub Releases，x86 和 ARM 都有。</p>
+        </li>
+        <li class="step">
+          <span class="step__num">02</span>
+          <h3>手动安装</h3>
+          <p>应用管理 → 手动安装，填账号和端口，默认 5557。</p>
+        </li>
+        <li class="step">
+          <span class="step__num">03</span>
+          <h3>打开后台</h3>
+          <p>桌面图标进入，或访问 <code>http://NAS-IP:5557/admin</code>。</p>
+        </li>
+      </ol>
+
+      <div class="dlgrid">
+        <a class="dlcard dlcard--main" href="https://github.com/Contribuv/file-collector/releases/latest" target="_blank" rel="noopener">
+          <span class="dlcard__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+          <b>fnOS 安装包</b>
+          <span class="dlcard__desc">v{{ VERSION }} · x86 / ARM · .fpk</span>
+          <span class="dlcard__go">前往下载<span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dlcard" href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">
+          <span class="dlcard__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg></span>
+          <b>源代码</b>
+          <span class="dlcard__desc">Flask + SQLite · MIT</span>
+          <span class="dlcard__go">打开仓库<span aria-hidden="true">→</span></span>
+        </a>
+        <a class="dlcard" href="https://github.com/Contribuv/file-collector#readme" target="_blank" rel="noopener">
+          <span class="dlcard__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-4a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h5Z"/></svg></span>
+          <b>使用文档</b>
+          <span class="dlcard__desc">安装、升级与常见问题</span>
+          <span class="dlcard__go">查看文档<span aria-hidden="true">→</span></span>
+        </a>
       </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="shell">
+      <header class="sec__head">
+        <h2>常见问题</h2>
+      </header>
+
+      <div class="qa">
+        <div class="qa__item">
+          <h3>只能装在飞牛 fnOS 上吗</h3>
+          <p>官方包是 fnOS 的 .fpk，支持 x86 和 ARM。源码也能在 Python 3.11 下直接跑；Docker 版已停止更新。</p>
+        </div>
+        <div class="qa__item">
+          <h3>上传的人要注册吗</h3>
+          <p>不用。填通行证和昵称就能传，昵称用于分文件夹和统计配额。</p>
+        </div>
+        <div class="qa__item">
+          <h3>文件到底存在哪</h3>
+          <p>在 fnOS 共享目录。SQLite 存链接和记录，升级、重装都保留；卸载时才询问是否删除。</p>
+        </div>
+        <div class="qa__item">
+          <h3>升级会丢文件吗</h3>
+          <p>不会。数据库和上传目录都在共享目录，应用商店直接升级。</p>
+        </div>
+        <div class="qa__item">
+          <h3>单个文件最大多少</h3>
+          <p>0.01–64&nbsp;GB。大文件走 TUS 分片，断点续传。</p>
+        </div>
+        <div class="qa__item">
+          <h3>哪些格式能直接看</h3>
+          <p>PDF、Office（DOCX / XLSX / PPTX / CSV）、图片（含 HEIC）、视频、音频、TXT，本地渲染。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-h">
+    <div class="shell closing__inner">
+      <h2 id="closing-h">先建一条链接试试</h2>
+      <p>装上，建链接，发群里。</p>
     </div>
   </section>
 
 </main>
 
-<footer class="footer closing ground-inverse" id="contact" aria-labelledby="close-h">
-  <div class="wrap closing__inner">
-    <div class="closing__main">
-      <div class="closing__cta">
-        <p class="kicker">现在开始</p>
-        <h2 id="close-h">把散在各处的文件，收回来。</h2>
-        <p class="lead">一个链接发出去，上传、预览、下载，都在自己的 NAS 上完成。</p>
-        <div class="closing__actions">
-          <a class="btn btn--primary" href="{{ url_for('admin_dashboard') }}">进入管理后台<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-          <a class="closing__link" href="#control">查看安装方式<span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-
-      <div class="closing__links">
-        <div class="grid">
-          <div class="span-3 stack-4">
-            <a class="nav__logo" href="#top">
-              <img src="{{ url_for('static', filename='img/logo-mark-64.png', v=VERSION) }}" width="24" height="24" alt="">
-              {{ site_title }}
-            </a>
-            <p class="footer__lede">装在飞牛 NAS 上的文件收集与分享页。</p>
-          </div>
-          <div class="span-3 footer__col"><p class="footer__head">产品</p><ul><li><a href="#product">链接与页面</a></li><li><a href="#upload">上传与预览</a></li><li><a href="#control">权限与部署</a></li></ul></div>
-          <div class="span-3 footer__col"><p class="footer__head">资源</p><ul><li><a href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/Contribuv/file-collector#readme" target="_blank" rel="noopener">使用文档</a></li><li><a href="https://github.com/Contribuv/file-collector/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li></ul></div>
-          <div class="span-3 footer__col"><p class="footer__head">帮助</p><ul><li><a href="#faq">常见问题</a></li><li><a href="https://github.com/Contribuv/file-collector/issues" target="_blank" rel="noopener">问题反馈</a></li><li><a href="https://github.com/Contribuv/file-collector/releases" target="_blank" rel="noopener">更新记录</a></li></ul></div>
-        </div>
-      </div>
+<footer class="footer">
+  <div class="shell footer__main">
+    <div class="footer__brand">
+      <a class="brand" href="#main">
+        <img class="brand__mark" src="{{ url_for('static', filename='img/logo-mark-96.png', v=VERSION) }}" width="30" height="30" alt="">
+        <span class="brand__name">文件收集器</span>
+      </a>
+      <p>装在飞牛 NAS 上的文件收集页。链接到期失效，文件留在本地。</p>
+      <p class="footer__ver">v{{ VERSION }} · MIT License</p>
     </div>
-
-    <div class="footer__legal">
-      <span>&copy; 2026 {{ site_title }} &nbsp; MIT License &nbsp; 由 Flask 与 SQLite 构成</span>
-      <span class="footer__legal-links">
-        <a class="footer__credit" href="https://www.infowe.site/" target="_blank" rel="noopener">豪子 © infowe.site</a>
-        <span class="footer__dot" aria-hidden="true">·</span>
-        <span class="footer__ver">v{{ VERSION }}</span>
-        <span class="footer__dot" aria-hidden="true">·</span>
-        <a class="footer__credit" href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">源代码托管在 GitHub</a>
-      </span>
+    <div class="footer__col">
+      <p class="footer__head">产品</p>
+      <ul>
+        <li><a href="#features">功能</a></li>
+        <li><a href="#preview">界面</a></li>
+        <li><a href="#install">安装与升级</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ul>
     </div>
+    <div class="footer__col">
+      <p class="footer__head">资源</p>
+      <ul>
+        <li><a href="https://github.com/Contribuv/file-collector" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/Contribuv/file-collector/releases" target="_blank" rel="noopener">更新记录</a></li>
+        <li><a href="https://github.com/Contribuv/file-collector/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <p class="footer__head">帮助</p>
+      <ul>
+        <li><a href="#preview">界面预览</a></li>
+        <li><a href="https://github.com/Contribuv/file-collector/issues" target="_blank" rel="noopener">问题反馈</a></li>
+        <li><a href="https://www.infowe.site/" target="_blank" rel="noopener">豪子 · infowe.site</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="shell footer__legal">
+    <span>&copy; 2026 文件收集器 · Flask + SQLite</span>
+    <span>数据与文件保存在你的 fnOS 共享目录</span>
   </div>
 </footer>
 
-<script type="module" src="{{ url_for('static', filename='vendor/taste/system.js', v=VERSION) }}"></script>
-<script type="module" src="{{ url_for('static', filename='vendor/taste/motion/motion.js', v=VERSION) }}"></script>
-<script type="module" src="{{ url_for('static', filename='vendor/taste/layout/layout.js', v=VERSION) }}"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      try { localStorage.setItem('fc-theme', next); } catch (e) {}
+    });
+  }
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('nav-menu');
+  if (burger && menu) {
+    burger.addEventListener('click', function () {
+      var open = document.body.classList.toggle('nav-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest('a')) {
+        document.body.classList.remove('nav-open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  var links = [].slice.call(document.querySelectorAll('.nav__menu a[href^="#"]'));
+  var sections = links.map(function (a) {
+    return document.getElementById(a.getAttribute('href').slice(1));
+  }).filter(Boolean);
+  if (sections.length) {
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var line = window.scrollY + window.innerHeight * 0.3;
+      var current = null;
+      for (var i = 0; i < sections.length; i++) {
+        var top = sections[i].getBoundingClientRect().top + window.scrollY;
+        if (top <= line) current = sections[i];
+      }
+      links.forEach(function (a) {
+        if (current && a.getAttribute('href') === '#' + current.id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+})();
+</script>
 </body>
 </html>

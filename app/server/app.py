@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.6.9"
+VERSION = "2.7.0"
 
 
 _FNOS_VERSION_CACHE = {'value': '', 'ts': 0.0}
@@ -7812,11 +7812,15 @@ def admin_dashboard():
     user_id = session.get('user_id')
     is_admin = session.get('is_admin', False)
     conn = get_db()
-    
+
+    # 「启用中」需要判断有效期；必须放在 if/else 分支外导入：
+    # 函数体内一旦出现对该名字的赋值，Python 会把它当成本函数的局部变量，
+    # 放到分支里会导致另一个分支引用时报 NameError（普通用户打开信息面板 500）。
+    from admin_services import _link_is_expired
+
     if is_admin:
         total_links = conn.execute("SELECT COUNT(*) FROM links").fetchone()[0]
         # 「启用中」= 未停用且未过有效期（与 dashboard_stats 同口径）
-        from admin_services import _link_is_expired
         active_rows = conn.execute(
             "SELECT expires_at FROM links WHERE status = 'active'").fetchall()
         active_links = sum(

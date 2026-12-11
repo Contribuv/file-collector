@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.6.9-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.7.0-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -325,6 +325,15 @@ GET /api/status
 
 ## 📋 更新日志
 
+### v2.7.0
+- **公开首页重做**：从长页说明书改为单页介绍，一屏说清用途，后面依次是使用流程、六项能力、后台截图、安装步骤与常见问题；桌面和手机都是单栏布局
+- **文案精简**：去掉重复的卖点和排比句，标题改成具体功能名，常见问题答案压到一两句
+- **图标更新**：应用图标与管理后台图标换成新版，16–256 全套尺寸；文件列表补齐 7z、AI、PSD、SQL、字体等 40 余种格式图标
+- **修复普通用户打开「信息面板」报 500**：`_link_is_expired` 的导入位置使函数把它当局部变量，普通用户分支引用时报 `NameError`
+
+<details>
+<summary><b>📜 历史版本（v2.6.9 及更早，点击展开）</b></summary>
+
 ### v2.6.9
 - **修复「飞牛版本」取不到**：优先读取飞牛注入的 `TRIM_SYS_VERSION`，未注入时回退开放接口 `trim.system.getPlatformConfig`，再回退前端 SDK 的 `systemVersion`；之前只走接口，接口未返回时直接回退成 `Linux / x86_64`
 - **文案调整**：反馈建议页的「运行平台」改为「飞牛版本」，显示为 `1.2.0401（x86_64）`，取不到时显示「未知」
@@ -364,9 +373,6 @@ GET /api/status
 
 ### v2.6.2
 - **修复统一网关页「安全验证失败」**：网关 SSO 首次登录会重建应用会话，原逻辑在重建前生成 CSRF 令牌，导致首次打开「访问配置」等页面时令牌为空，保存公网地址、启停反向代理、新建/编辑收集链接等表单操作全部返回 403。现在改为会话建立完成后再初始化令牌，并在网关页渲染时兜底生成，无需再手动刷新页面
-
-<details>
-<summary><b>📜 历史版本（v2.6.1 及更早，点击展开）</b></summary>
 
 ### v2.6.1
 - **公网地址卡片改为接管态**：内置反代运行时，卡片显示「内置反代接管中」徽标、只读反代地址与复制按钮，并提供「打开公网首页」「打开公网后台（`/admin/login`）」入口；手动配置折叠保留，停止反代后自动展开恢复可编辑

@@ -197,7 +197,7 @@ def gateway_index():
     config = RPROXY_PM.get_config() if RPROXY_PM else {}
 
     # 获取版本号（与 manifest 同步）
-    version = "2.6.9"
+    version = "2.7.0"
     upload_base = ''
     data_dir = ''
     platform_label = ''

@@ -171,10 +171,26 @@
     }
 
     function uploadPathCard(d) {
-        var inner = field('自定义上传路径', inp('custom_upload_path', d.custom_upload_path),
-            '留空使用默认路径；必须为已存在的绝对路径，例如 /vol2/1000/文件收集。修改后请确认飞牛应用已授权该目录读写权限');
-        return card('上传路径', form('/settings/upload-path', inner, '保存'),
-            '修改后会自动迁移数据库中已有的文件记录路径');
+        var sys = d.sys_info || {};
+        var current = sys.upload_base || '';
+        var isCustom = !!d.custom_upload_path;
+        var inner = '';
+        inner += '<div class="gwa-kv"><span class="k">当前生效目录</span>' +
+            '<span class="v gwa-mono"><code id="gwa-upload-current">' + esc(current || '未配置') + '</code></span></div>';
+        inner += '<div class="gwa-hint" style="margin-top:4px">' +
+            (isCustom ? '正在使用已授权的共享目录' : '正在使用应用默认目录') + '</div>';
+        inner += '<div class="gwa-row" style="margin-top:12px" data-upload-native-row>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-act="pick-upload-dir">选择文件夹…</button>' +
+            (isCustom ? '<button type="button" class="btn btn-default btn-sm" data-act="reset-upload-dir">恢复默认目录</button>' : '') +
+            '</div>';
+        inner += '<div class="gwa-hint" style="margin-top:10px" data-upload-direct-tip>' +
+            '请在飞牛桌面或飞牛 App 中打开本页面，使用「选择文件夹…」为应用授权目录；浏览器直连无法唤起授权选择器。</div>';
+        // 飞牛会记住已授权过的目录并置灰，无法再次选中；提示用户去应用设置里删掉历史授权。
+        inner += '<div class="gwa-hint" style="margin-top:8px">' +
+            '如选择过的文件夹在第二次选择时是灰色的、无法选中，请在飞牛「应用设置」中删除该应用的历史授权文件夹，之后即可再次选中。</div>';
+        return card('上传路径', inner,
+            '修改后会自动把数据库中已有的文件记录路径迁移到新目录（只改记录，不搬移磁盘文件）；' +
+            '目录读写权限由飞牛「应用共享授权」授予。');
     }
 
     function togglesCard(d) {
@@ -238,6 +254,21 @@
             html += defaultsCard(d);
         }
         panel.innerHTML = html;
+        applyUploadPathMode();
+    }
+
+    // 浏览器直连 / 无飞牛宿主桥：隐藏选择器按钮，只保留说明；
+    // 飞牛客户端内：显示「选择文件夹…」按钮。
+    function applyUploadPathMode() {
+        if (!panel || typeof window.isFnosDirectBrowser !== 'function') return;
+        window.isFnosDirectBrowser().then(function (direct) {
+            if (!panel) return;
+            var nativeRow = panel.querySelector('[data-upload-native-row]');
+            var tip = panel.querySelector('[data-upload-direct-tip]');
+            if (!nativeRow || !tip) return;
+            nativeRow.style.display = direct ? 'none' : '';
+            tip.style.display = direct ? '' : 'none';
+        });
     }
 
     function load() {
@@ -246,7 +277,8 @@
         if (!state.data) {
             panel.innerHTML = '<div class="gwa-card"><div class="gwa-loading"><span class="gwa-spinner"></span>加载中…</div></div>';
         }
-        GW.api('/settings').then(function (data) {
+        // 加时间戳，避免浏览器/代理缓存把保存前的旧值又回填回来
+        GW.api('/settings?t=' + Date.now()).then(function (data) {
             state.data = data;
             render();
         }).catch(function (err) {
@@ -265,6 +297,8 @@
     function submitForm(formEl) {
         var endpoint = formEl.getAttribute('data-endpoint');
         if (!endpoint) return;
+        // 同一表单正在提交时忽略后续点击，避免重复 POST（后一次可能带着旧值）
+        if (formEl.__submitting) return;
         // 单文件上限：提交前把数值换算成 GB（以隐藏字段为准）并校验范围
         if (endpoint === '/settings/defaults') {
             syncSize();
@@ -279,13 +313,17 @@
             });
         }
         setBusy(formEl, true);
+        formEl.__submitting = true;
         // 设置类保存偶发抖动时做一次轻量重试（仅网络/超时错误）。
         // 注意：账号改密不是幂等操作，不纳入重试，避免「其实已改成功」时二次提交报旧密码错误。
-        var retry = (endpoint === '/settings/defaults' || endpoint === '/settings/upload-path'
-            || endpoint === '/settings/page-branding' || endpoint === '/settings/feature-toggles'
-            || endpoint === '/settings/smtp') ? 1 : 0;
+        var retry = (endpoint === '/settings/defaults' || endpoint === '/settings/page-branding'
+            || endpoint === '/settings/feature-toggles' || endpoint === '/settings/smtp') ? 1 : 0;
         GW.api(endpoint, { method: 'POST', form: fd, retry: retry, timeout: 30000 }).then(function (data) {
             GW.toast(data.message || '已保存', 'success');
+            // 上传路径保存后，同步页面其它位置显示的上传目录（查看文件 / 应用信息）
+            if (endpoint === '/settings/upload-path' && data.upload_base) {
+                syncUploadBaseDisplay(data.upload_base);
+            }
             if (endpoint === '/settings/account') {
                 if (data.require_relogin) {
                     GW.toast('密码已修改，请重新登录', 'success');
@@ -300,7 +338,56 @@
         }).catch(function (err) {
             GW.toast(err.message || '保存失败', 'error');
         }).then(function () {
+            formEl.__submitting = false;
             setBusy(formEl, false);
+        });
+    }
+
+    // 保存上传路径成功后，同步页面上其它位置显示的上传目录
+    function syncUploadBaseDisplay(base) {
+        try {
+            document.body.dataset.uploadBase = base;
+        } catch (e) {}
+        var nodes = document.querySelectorAll('#uploadBasePath, #gwa-upload-current, #appInfoUploadBase');
+        nodes.forEach(function (el) {
+            el.textContent = base;
+            el.setAttribute('title', base);
+        });
+    }
+
+    function postUploadPath(folder) {
+        var fd = new FormData();
+        fd.append('custom_upload_path', folder || '');
+        return GW.api('/settings/upload-path', { method: 'POST', form: fd, timeout: 30000 }).then(function (data) {
+            GW.toast(data.message || '上传路径已更新', 'success');
+            if (data.upload_base) syncUploadBaseDisplay(data.upload_base);
+            load();
+        });
+    }
+
+    function pickUploadDir(btn) {
+        btn.disabled = true;
+        if (window.GW && GW.toast) GW.toast('正在打开飞牛目录选择器…');
+        window.pickFnosFolder().then(function (folder) {
+            // 用户取消：静默恢复按钮即可，不保存也不弹错误。
+            if (!folder) return;
+            return postUploadPath(folder);
+        }).catch(function (err) {
+            var msg = (err && err.message) || '无法打开飞牛目录选择器';
+            if (GW.toast) GW.toast(msg, 'error');
+        }).then(function () {
+            // 成功 / 取消 / 失败三条路径都恢复按钮。
+            btn.disabled = false;
+        });
+    }
+
+    function resetUploadDir(btn) {
+        btn.disabled = true;
+        postUploadPath('').catch(function (err) {
+            var msg = (err && err.message) || '恢复默认目录失败';
+            if (GW.toast) GW.toast(msg, 'error');
+        }).then(function () {
+            btn.disabled = false;
         });
     }
 
@@ -396,6 +483,10 @@
                 if (f) testSmtp(f);
             } else if (act === 'backup') {
                 backup();
+            } else if (act === 'pick-upload-dir') {
+                pickUploadDir(btn);
+            } else if (act === 'reset-upload-dir') {
+                resetUploadDir(btn);
             }
         });
         // 单文件上限单位联动（内容动态渲染，使用事件委托）

@@ -231,23 +231,6 @@
         </div>
       </div>
 
-      <!-- 上传路径 -->
-      <div class="card card-compact">
-        <div class="card-header"><h3>上传路径</h3></div>
-        <div class="card-body">
-          <form method="POST" action="{{ url_for('admin_settings') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <div class="form-group">
-              <label class="form-label" for="custom_upload_path">自定义上传目录</label>
-              <input type="text" id="custom_upload_path" name="custom_upload_path" class="form-input form-input-sm"
-                     value="{{ custom_upload_path }}" placeholder="例：/vol2/1000/文件收集">
-              <div class="form-hint">{% if custom_upload_path %}当前：<strong>{{ custom_upload_path }}</strong>{% else %}留空使用默认路径，自定义路径需要在应用中心添加权限并重启此应用。{% endif %}</div>
-            </div>
-            <button type="submit" name="action" value="upload_path" class="btn btn-primary btn-sm">保存</button>
-          </form>
-        </div>
-      </div>
-
       <!-- 功能开关（合并：用户注册 + 首页设置） -->
       <div class="card card-compact">
         <div class="card-header"><h3>功能开关</h3></div>
@@ -287,16 +270,6 @@
       <div class="card card-compact">
         <div class="card-header"><h3>数据库管理</h3></div>
         <div class="card-body">
-          <!-- 路径迁移提示 -->
-          <div class="db-section">
-            <div class="db-section-icon" style="background:#e8f0fe;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8" width="20" height="20"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            </div>
-            <div class="db-section-body">
-              <div class="db-section-title">路径自动同步</div>
-              <div class="db-section-desc">修改上传路径并保存后，系统将自动同步数据库中的文件记录路径。如未生效，请在飞牛应用中心重启本应用即可。</div>
-            </div>
-          </div>
           <!-- 备份区 -->
           <div class="db-section">
             <div class="db-section-icon" style="background:#e8f4fd;">
@@ -323,7 +296,14 @@
               <div class="db-section-body">
                 <div class="db-section-title">恢复数据库</div>
                 <div class="db-section-desc">导入 .db 备份文件，恢复前会自动备份当前数据库</div>
-                <input type="file" id="db_file" name="db_file" class="form-input form-input-sm" accept=".db" required style="width:100%;margin-top:10px;margin-bottom:10px;box-sizing:border-box;">
+                <div id="db-file-picker" role="button" tabindex="0" class="btn btn-outline btn-sm"
+                     style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;margin-bottom:10px;"
+                     onclick="document.getElementById('db_file').click()"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('db_file').click();}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span id="db-file-name">选择 .db 备份文件</span>
+                </div>
+                <input type="file" id="db_file" name="db_file" accept=".db" required style="display:none;" onchange="document.getElementById('db-file-name').textContent=this.files&&this.files[0]?this.files[0].name:'选择 .db 备份文件'">
                 <button type="submit" class="btn btn-danger btn-sm" style="margin-top:0;">确认导入</button>
               </div>
             </div>

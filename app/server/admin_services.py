@@ -1857,20 +1857,38 @@ def save_settings(section, form, user_id, is_admin):
             if not os.path.isabs(custom_path):
                 return False, '上传路径必须是绝对路径，例如 /vol2/1000/文件收集'
             if not os.path.exists(custom_path):
-                return False, f'路径不存在：{custom_path}'
+                return False, f'路径不存在：{custom_path}（请先用「选择文件夹」在飞牛中授权）'
+            if not os.path.isdir(custom_path):
+                return False, f'该路径不是文件夹：{custom_path}'
             a.set_setting('custom_upload_path', custom_path)
-            a.refresh_upload_base()
         else:
             a.set_setting('custom_upload_path', '')
-            a.refresh_upload_base()
+        a.refresh_upload_base()
+        new_base = a.UPLOAD_BASE
+        # 目录不存在时尝试创建，并探测写权限（无权限不阻塞保存，仅提示）
+        writable = True
         try:
-            os.makedirs(a.UPLOAD_BASE, mode=0o755, exist_ok=True)
-        except PermissionError:
-            pass
-        a._migrate_stored_paths(old_base, a.UPLOAD_BASE)
-        _log('更新上传路径为：' + (custom_path or '默认路径'))
-        return True, ('上传路径已更新，请确认飞牛应用已授权该目录读写权限'
-                      if custom_path else '已恢复默认上传路径')
+            if not os.path.exists(new_base):
+                os.makedirs(new_base, mode=0o755, exist_ok=True)
+            if os.path.isdir(new_base):
+                probe = os.path.join(new_base, '.fc_write_probe')
+                with open(probe, 'w', encoding='utf-8') as fh:
+                    fh.write('ok')
+                os.remove(probe)
+            else:
+                writable = False
+        except (PermissionError, OSError):
+            writable = False
+        migrated = a._migrate_stored_paths(old_base, new_base) or 0
+        # 记录本次目录，避免下次启动时按旧值重复迁移
+        a.set_setting('last_upload_base', new_base)
+        _log('更新上传路径为：' + (custom_path or '默认路径') + f'（迁移 {migrated} 条记录）')
+        parts = ['上传路径已更新为：' + new_base] if custom_path else ['已恢复默认上传路径：' + new_base]
+        if migrated:
+            parts.append(f'已同步 {migrated} 条文件记录路径（磁盘文件未移动，如已手动搬迁请自行核对）')
+        if not writable:
+            parts.append('注意：当前没有该目录的写权限，请到飞牛「应用设置 → 文件夹授权」中授权读写')
+        return True, '；'.join(parts)
 
     if section == 'feature_toggles':
         a.set_setting('allow_registration', form.get('allow_registration', '0'))

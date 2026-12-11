@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.7.0"
+VERSION = "2.7.5"
 
 
 _FNOS_VERSION_CACHE = {'value': '', 'ts': 0.0}
@@ -391,12 +391,15 @@ def refresh_upload_base():
 
 def _migrate_stored_paths(old_base, new_base):
     """迁移数据库中 upload_records.stored_path 从旧基础路径到新基础路径。
-    同时处理「新旧路径相同但数据库中仍有旧前缀记录」的边缘情况（如用户已手动迁移文件后再次保存）。"""
+
+    同时处理「新旧路径相同但数据库中仍有旧前缀记录」的边缘情况（如用户已手动迁移文件后再次保存）。
+    只改数据库记录，不搬移磁盘文件。返回实际更新的记录条数（0 表示无需迁移）。
+    """
     conn = get_db()
     try:
         records = conn.execute("SELECT COUNT(*) as cnt FROM upload_records").fetchone()
         if not records or records['cnt'] == 0:
-            return
+            return 0
         new_base_norm = os.path.normpath(new_base) + os.sep
         # 查找第一条不以新 base 开头的记录，推断旧 base
         sample = conn.execute(
@@ -404,7 +407,7 @@ def _migrate_stored_paths(old_base, new_base):
             (new_base_norm + '%',)
         ).fetchone()
         if not sample:
-            return  # 所有记录都已匹配，无需迁移
+            return 0  # 所有记录都已匹配，无需迁移
         # 从样本路径提取旧基础路径（upload_records 路径结构：old_base/username/link_id/filename）
         sample_path = sample['stored_path']
         # 取 uploads 目录的父级作为旧 base（兼容 /path/uploads 和 /path 两种格式）
@@ -417,24 +420,21 @@ def _migrate_stored_paths(old_base, new_base):
         if not old_base_norm.endswith(os.sep):
             old_base_norm += os.sep
         if os.path.normpath(old_base_norm.rstrip(os.sep)) == os.path.normpath(new_base_norm.rstrip(os.sep)):
-            return
+            return 0
         count_before = conn.execute(
             "SELECT COUNT(*) as cnt FROM upload_records WHERE stored_path LIKE ?",
             (old_base_norm + '%',)
         ).fetchone()['cnt']
         if count_before == 0:
-            return
+            return 0
         conn.execute(
             "UPDATE upload_records SET stored_path = REPLACE(stored_path, ?, ?) WHERE stored_path LIKE ?",
             (old_base_norm, new_base_norm, old_base_norm + '%')
         )
         conn.commit()
         actual_changed = conn.total_changes
-        # 该函数也会在应用启动（无请求上下文）时被调用，此时 flash 不可用，降级为日志
-        if has_request_context():
-            flash(f'已自动修复 {actual_changed} 条文件记录路径（{old_base_norm} → {new_base_norm}）。')
-        else:
-            logger.info(f'已自动修复 {actual_changed} 条文件记录路径（{old_base_norm} → {new_base_norm}）')
+        logger.info(f'已自动修复 {actual_changed} 条文件记录路径（{old_base_norm} → {new_base_norm}）')
+        return actual_changed
     finally:
         conn.close()
 
@@ -1459,19 +1459,49 @@ def init_db():
     conn.commit()
     conn.close()
 
-_setting_cache = {}  # {key: (timestamp, value)} 全局设置缓存
+# ---------------- 设置缓存 ----------------
+# 生产用 gunicorn 多 worker，每个进程内存各自独立。如果只按时间做 TTL 缓存，
+# 在 A 进程保存设置后，请求回读打到 B 进程仍会命中 B 的旧缓存，表现为
+# 「提示保存成功，页面却回填旧值」。因此改用数据库文件的修改标记
+# （mtime + 大小，WAL 模式需同时看 -wal / -shm）作为跨进程失效信号：
+# 任一进程写入后文件标记改变，其他进程下次读取时自动清空缓存。
+_setting_cache = {}        # {key: value}
+_user_setting_cache = {}   # {(user_id, key): value}
+_setting_cache_stamp = None
+
+
+def _db_file_stamp():
+    """数据库文件的修改标记，用于跨进程缓存失效"""
+    stamp = []
+    for path in (DB_PATH, DB_PATH + '-wal', DB_PATH + '-shm'):
+        try:
+            st = os.stat(path)
+            stamp.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            stamp.append((0, 0))
+    return tuple(stamp)
+
+
+def _ensure_setting_cache_fresh():
+    """发现数据库文件被写入过（可能是其他 worker）时清空进程内缓存"""
+    global _setting_cache_stamp
+    stamp = _db_file_stamp()
+    if stamp != _setting_cache_stamp:
+        _setting_cache_stamp = stamp
+        _setting_cache.clear()
+        _user_setting_cache.clear()
+
 
 def get_setting(key, default=None):
-    """获取单个设置值（30 秒缓存，避免频繁 DB 查询）"""
-    now = time.time()
-    cached = _setting_cache.get(key)
-    if cached and now - cached[0] < 30:
-        return cached[1]
+    """获取单个设置值（进程内缓存，按数据库文件变化跨进程失效）"""
+    _ensure_setting_cache_fresh()
+    if key in _setting_cache:
+        return _setting_cache[key]
     conn = get_db()
     row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
     conn.close()
     result = row['value'] if row else default
-    _setting_cache[key] = (now, result)
+    _setting_cache[key] = result
     return result
 
 def set_setting(key, value):
@@ -1483,18 +1513,19 @@ def set_setting(key, value):
     )
     conn.commit()
     conn.close()
-    # 清除缓存
-    _setting_cache.pop(key, None)
-
-_user_setting_cache = {}  # {(user_id, key): (timestamp, value)} 用户设置缓存
+    # 设置类写入频率很低，直接清空整套缓存最稳妥；
+    # 再记录写入后的文件标记，避免下一次读取把缓存又清一遍
+    global _setting_cache_stamp
+    _setting_cache.clear()
+    _user_setting_cache.clear()
+    _setting_cache_stamp = _db_file_stamp()
 
 def get_user_setting(user_id, key, default=None):
-    """获取用户级设置，优先用户设置，回退到全局设置（带 30 秒缓存）"""
+    """获取用户级设置，优先用户设置，回退到全局设置（缓存同上）"""
+    _ensure_setting_cache_fresh()
     cache_key = (str(user_id), key)
-    now = time.time()
-    cached = _user_setting_cache.get(cache_key)
-    if cached and now - cached[0] < 30:
-        return cached[1]
+    if cache_key in _user_setting_cache:
+        return _user_setting_cache[cache_key]
     conn = get_db()
     row = conn.execute(
         "SELECT value FROM user_settings WHERE user_id = ? AND key = ?",
@@ -1502,7 +1533,7 @@ def get_user_setting(user_id, key, default=None):
     ).fetchone()
     conn.close()
     result = row['value'] if row else get_setting(key, default)
-    _user_setting_cache[cache_key] = (now, result)
+    _user_setting_cache[cache_key] = result
     return result
 
 def set_user_setting(user_id, key, value):
@@ -1514,8 +1545,11 @@ def set_user_setting(user_id, key, value):
     )
     conn.commit()
     conn.close()
-    # 清除缓存，确保下次读取时返回最新值
-    _user_setting_cache.pop((str(user_id), key), None)
+    # 清除缓存，确保下次读取时返回最新值（含用户设置与回退的全局设置）
+    global _setting_cache_stamp
+    _setting_cache.clear()
+    _user_setting_cache.clear()
+    _setting_cache_stamp = _db_file_stamp()
 
 def get_upload_batch_limit(user_id=None):
     """获取单次上传个数限制，优先用户级设置，回退全局设置，默认 30；0 表示不限制"""
@@ -10118,35 +10152,6 @@ def admin_settings():
             set_setting('passcode_ttl_minutes', str(val))
             flash('通行证有效期已保存')
 
-        elif action == 'upload_path':
-            custom_path = request.form.get('custom_upload_path', '').strip()
-            if custom_path:
-                # 清空可能存在的子路径
-                custom_path = os.path.normpath(custom_path)
-                if not os.path.isabs(custom_path):
-                    flash('上传路径必须是绝对路径，例如 /vol2/1000/文件收集')
-                elif not os.path.exists(custom_path):
-                    flash(f'路径不存在: {custom_path}')
-                else:
-                    old_base = get_upload_base()
-                    set_setting('custom_upload_path', custom_path)
-                    refresh_upload_base()
-                    new_base = UPLOAD_BASE
-                    # 确保目录可写
-                    try:
-                        os.makedirs(UPLOAD_BASE, mode=0o755, exist_ok=True)
-                    except PermissionError:
-                        pass
-                    flash('上传路径已更新。请确认飞牛应用设置中已授权该文件夹的读写权限。')
-            else:
-                old_base = get_upload_base()
-                set_setting('custom_upload_path', '')
-                refresh_upload_base()
-                new_base = UPLOAD_BASE
-                flash('已恢复默认上传路径')
-            # 无论新旧路径是否相同，都检查并修复数据库中不匹配的 stored_path
-            _migrate_stored_paths(old_base, new_base)
-
         elif action == 'default_link_expiry':
             raw = request.form.get('default_link_expire_days', '30')
             try:
@@ -10314,7 +10319,6 @@ def admin_settings():
     conn.close()
     admin_email = admin_row['email'] if admin_row else ''
     admin_nickname = admin_row['nickname'] if admin_row else ''
-    custom_upload_path = get_setting('custom_upload_path', '')
     defaults = {
         'max_files': get_setting('max_files', str(DEFAULT_MAX_FILES)),
         'max_file_size_gb': get_setting('max_file_size_gb', str(DEFAULT_MAX_FILE_SIZE_GB)),
@@ -10362,7 +10366,6 @@ def admin_settings():
         admin_username=admin_user,
         admin_email=admin_email,
         admin_nickname=admin_nickname,
-        custom_upload_path=custom_upload_path,
         sys_info=sys_info,
         gateway_prefix=os.environ.get('GATEWAY_PREFIX', '/app/file-collector'),
         gateway_url=gateway_url,

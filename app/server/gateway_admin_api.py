@@ -107,6 +107,14 @@ def _guard():
     return None
 
 
+@gateway_admin_bp.after_request
+def _no_store(resp):
+    """管理面板返回的都是实时数据，禁止浏览器与中间代理缓存"""
+    resp.headers['Cache-Control'] = 'no-store, max-age=0'
+    resp.headers['Pragma'] = 'no-cache'
+    return resp
+
+
 def _current_user():
     """当前应用会话用户信息（用于调试与前端展示）。"""
     return {
@@ -538,7 +546,10 @@ def api_settings_upload_path():
         session.get('user_id'), bool(session.get('is_admin')))
     if not ok:
         return jsonify({'ok': False, 'message': message}), 400
-    return jsonify({'ok': True, 'message': message})
+    # 返回生效后的目录，供前端同步「查看文件 / 应用信息」里显示的上传目录
+    import app as _app
+    upload_base = _app.get_upload_base()
+    return jsonify({'ok': True, 'message': message, 'upload_base': upload_base})
 
 
 @gateway_admin_bp.route('/api/settings/feature-toggles', methods=['POST'])

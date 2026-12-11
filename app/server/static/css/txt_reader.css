@@ -17,6 +17,7 @@
   --tr-panel-bg: #ffffff;
   --tr-panel-border: rgba(0,0,0,.08);
   --tr-toc-active: rgba(37,99,235,.08);
+  --tr-scrollbar: rgba(0,0,0,.18);
 }
 [data-theme="dark"] {
   --tr-bg: #1a1a1b;
@@ -30,6 +31,7 @@
   --tr-panel-bg: #141418;
   --tr-panel-border: rgba(255,255,255,.06);
   --tr-toc-active: rgba(96,165,250,.1);
+  --tr-scrollbar: rgba(255,255,255,.22);
 }
 [data-theme="sepia"] {
   --tr-bg: #f5f0e8;
@@ -43,9 +45,36 @@
   --tr-panel-bg: #efe7d6;
   --tr-panel-border: rgba(91,70,54,.1);
   --tr-toc-active: rgba(161,98,7,.1);
+  --tr-scrollbar: rgba(91,70,54,.25);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ---- 滚动条跟随阅读主题 ---- */
+/* 新 Chromium / Firefox 用 scrollbar-color；旧内核读不到时回退到 webkit 规则。 */
+.tr-view,
+.tr-toc-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tr-scrollbar) transparent;
+}
+.tr-view::-webkit-scrollbar,
+.tr-toc-list::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.tr-view::-webkit-scrollbar-track,
+.tr-toc-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.tr-view::-webkit-scrollbar-thumb,
+.tr-toc-list::-webkit-scrollbar-thumb {
+  background: var(--tr-scrollbar);
+  border-radius: 4px;
+}
+.tr-view::-webkit-scrollbar-thumb:hover,
+.tr-toc-list::-webkit-scrollbar-thumb:hover {
+  background: var(--tr-fg-dim);
+}
 
 html, body {
   height: 100%;

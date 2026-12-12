@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.7-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.7.8-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,15 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.7.8
+- **修复升级/重装后网关 502（Bad Gateway）**：旧版本停止时记录的进程 PID 偶发与实际 Gunicorn 主进程不一致，旧进程残留并占用 `5557` 端口，飞牛 `checkport` 误判应用仍在运行，安装完成后不再启动新版本，网关转发失败
+- **停止/卸载更可靠**：按端口与进程工作目录精确清理本应用的全部 Gunicorn 进程，不再依赖单一 PID 文件
+- **启动前自动兜底**：启动前若发现端口仍被本应用旧进程占用，先清理再拉起
+- **安装/升级前自动清理**：`install_init`、`upgrade_init` 在执行前清理残留进程，避免升级流程被旧进程阻断
+
+<details>
+<summary><b>📜 历史版本（v2.7.7 及更早，点击展开）</b></summary>
 
 ### v2.7.7
 - **反馈建议页新增「下载日志」**：一键导出 ZIP 诊断包，包含环境信息、应用设置、链接/上传/下载/操作日志 CSV，以及最近约 1 MB 运行日志
@@ -1285,6 +1294,8 @@ GET /api/status
 
 **部署与界面**：响应式 UI（桌面 + 移动端）、访问配置（公网地址唯一入口）、页尾自定义、首页介绍页（可开关）、支持 x86 / ARM 平台
 
+</details>
+</details>
 </details>
 
 ---

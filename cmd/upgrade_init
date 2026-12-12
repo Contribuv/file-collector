@@ -14,6 +14,18 @@ mkdir -p "$DATA_DIR"
 LOG="${DATA_DIR}/upgrade.log"
 echo "[$(date)] === UPGRADE INIT (升级前备份) ===" >> "$LOG"
 
+# 清理可能残留的旧进程（旧版本 stop 记录的 PID 可能与实际 gunicorn 主进程不一致，
+# 残留进程会占用 service_port，使飞牛 checkport 判定应用仍在运行，升级后不再执行 start）
+APP_PORT_GUARD="${wizard_app_port:-5557}"
+for p in $(ss -tlnp 2>/dev/null | grep ":${APP_PORT_GUARD} " | grep -oP 'pid=\K\d+' | sort -u); do
+    cwd=$(readlink -f "/proc/${p}/cwd" 2>/dev/null)
+    case "$cwd" in
+        */file-collector/server)
+            kill -9 "$p" 2>/dev/null && echo "  清理残留进程 PID=${p}" >> "$LOG"
+            ;;
+    esac
+done
+
 DB_PATH="${DATA_DIR}/file_collector.db"
 
 if [ -f "$DB_PATH" ]; then

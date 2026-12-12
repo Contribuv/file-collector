@@ -24,6 +24,28 @@ VAR_DIR="${TRIM_PKGVAR}"
 PID_FILE="${VAR_DIR}/gunicorn.pid"
 VENV_DIR="${VAR_DIR}/.venv"
 
+# 应用代码目录（真实路径，用于识别本应用自己的残留进程）
+SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_DEST="${TRIM_APPDEST:-$(cd "${SELF_DIR}/.." && pwd)/target}"
+APP_SERVER_REAL="$(readlink -f "${APP_DEST}/server" 2>/dev/null || echo "${APP_DEST}/server")"
+
+# 结束占用应用端口的本应用进程。
+# 历史问题：旧版 cmd/main 记录的 $! 与实际 gunicorn 主进程 PID 偶发不一致，
+# 导致 stop 后旧进程仍占用端口，飞牛 checkport 认为应用仍在运行，升级后不再执行 start。
+# 这里按端口 + 进程工作目录精确识别，作为兜底清理。
+kill_port_app_processes() {
+    local sig="${1:-9}"
+    local pids p cwd
+    pids=$(ss -tlnp 2>/dev/null | grep ":${APP_PORT} " | grep -oP 'pid=\K\d+' | sort -u)
+    for p in $pids; do
+        cwd=$(readlink -f "/proc/${p}/cwd" 2>/dev/null)
+        if [ -n "$cwd" ] && [ "$cwd" = "$APP_SERVER_REAL" ]; then
+            kill "-${sig}" "$p" 2>/dev/null || true
+            log "  结束端口 ${APP_PORT} 占用进程 PID=${p}"
+        fi
+    done
+}
+
 # 共享目录解析 — 优先使用 TRIM_DATA_SHARE_PATHS（应用数据共享目录）
 # 数据库、日志均存放于共享目录，卸载/重装不丢失
 if [ -n "$TRIM_DATA_SHARE_PATHS" ]; then
@@ -361,6 +383,9 @@ start() {
         kill -0 "$OLD" 2>/dev/null && kill -9 "$OLD" 2>/dev/null
         rm -f "$PID_FILE"
     }
+    # 兜底清理仍占用端口的本应用进程（包括 gunicorn worker）
+    kill_port_app_processes 9
+    sleep 1
 
     # ---- 配置统一网关（飞牛桌面入口） ----
     # 官方文档: 网关转发到 /var/apps/{appname}/target/{gatewaySocket}
@@ -421,10 +446,12 @@ start() {
     if [ -f "$DB_PATH" ] && [ -s "$DB_PATH" ]; then
         BACKUP_DIR="${TRIM_PKGVAR}/backups"
         SAFE_BACKUP_DIR="/var/backups/file-collector"
-        mkdir -p "$DATA_DIR/backups" "$BACKUP_DIR" "$SAFE_BACKUP_DIR"
-        cp "$DB_PATH" "${DATA_DIR}/backups/file_collector_$(date +%Y%m%d_%H%M%S).db"
-        cp "$DB_PATH" "${BACKUP_DIR}/file_collector_$(date +%Y%m%d_%H%M%S).db"
-        cp "$DB_PATH" "${SAFE_BACKUP_DIR}/file_collector_$(date +%Y%m%d_%H%M%S).db"
+        # /var/backups 仅 root 可写；应用用户运行时忽略失败，不影响启动
+        mkdir -p "$DATA_DIR/backups" "$BACKUP_DIR" 2>/dev/null || true
+        mkdir -p "$SAFE_BACKUP_DIR" 2>/dev/null || true
+        cp "$DB_PATH" "${DATA_DIR}/backups/file_collector_$(date +%Y%m%d_%H%M%S).db" 2>/dev/null || true
+        cp "$DB_PATH" "${BACKUP_DIR}/file_collector_$(date +%Y%m%d_%H%M%S).db" 2>/dev/null || true
+        cp "$DB_PATH" "${SAFE_BACKUP_DIR}/file_collector_$(date +%Y%m%d_%H%M%S).db" 2>/dev/null || true
         ls -t "${DATA_DIR}/backups"/file_collector_*.db 2>/dev/null | tail -n +6 | xargs rm -f 2>/dev/null
         ls -t "${BACKUP_DIR}"/file_collector_*.db 2>/dev/null | tail -n +6 | xargs rm -f 2>/dev/null
         ls -t "${SAFE_BACKUP_DIR}"/file_collector_*.db 2>/dev/null | tail -n +6 | xargs rm -f 2>/dev/null
@@ -442,6 +469,10 @@ stop() {
         rm -f "$PID_FILE"
         log "  已停止 PID=${PID}"
     }
+    # 兜底：旧版 PID 记录可能与实际 gunicorn 主进程不一致，按端口结束本应用全部进程
+    kill_port_app_processes 15
+    sleep 1
+    kill_port_app_processes 9
     # 清理 Unix Socket 文件
     rm -f "/var/apps/file-collector/target/app.sock" 2>/dev/null || true
     if [ -n "$TRIM_APPDEST" ]; then
@@ -477,8 +508,8 @@ uninstall() {
             log "  已停止端口占用进程 PID=${p}"
         done
     fi
-    # 按进程名杀（仅匹配 python app.py 进程）
-    pkill -f "python.*file-collector.*app\.py" 2>/dev/null || true
+    # 按端口 + 进程工作目录精确清理（命令行可能是 `python app.py`，无法用路径匹配）
+    kill_port_app_processes 9
     sleep 1
 
     # 2. 删除虚拟环境

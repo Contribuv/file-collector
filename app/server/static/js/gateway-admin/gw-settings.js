@@ -179,12 +179,12 @@
             '<span class="v gwa-mono"><code id="gwa-upload-current">' + esc(current || '未配置') + '</code></span></div>';
         inner += '<div class="gwa-hint" style="margin-top:4px">' +
             (isCustom ? '正在使用已授权的共享目录' : '正在使用应用默认目录') + '</div>';
-        inner += '<div class="gwa-row" style="margin-top:12px" data-upload-native-row>' +
+        inner += '<div class="gwa-row" style="margin-top:12px">' +
             '<button type="button" class="btn btn-primary btn-sm" data-act="pick-upload-dir">选择文件夹…</button>' +
             (isCustom ? '<button type="button" class="btn btn-default btn-sm" data-act="reset-upload-dir">恢复默认目录</button>' : '') +
             '</div>';
-        inner += '<div class="gwa-hint" style="margin-top:10px" data-upload-direct-tip>' +
-            '请在飞牛桌面或飞牛 App 中打开本页面，使用「选择文件夹…」为应用授权目录；浏览器直连无法唤起授权选择器。</div>';
+        inner += '<div class="gwa-hint" style="margin-top:10px">' +
+            '点击「选择文件夹…」会由飞牛弹出「应用共享授权」目录选择器。若当前环境无法唤起（例如在普通浏览器中直接打开），会弹窗提示具体原因。</div>';
         // 飞牛会记住已授权过的目录并置灰，无法再次选中；提示用户去应用设置里删掉历史授权。
         inner += '<div class="gwa-hint" style="margin-top:8px">' +
             '如选择过的文件夹在第二次选择时是灰色的、无法选中，请在飞牛「应用设置」中删除该应用的历史授权文件夹，之后即可再次选中。</div>';
@@ -254,21 +254,6 @@
             html += defaultsCard(d);
         }
         panel.innerHTML = html;
-        applyUploadPathMode();
-    }
-
-    // 浏览器直连 / 无飞牛宿主桥：隐藏选择器按钮，只保留说明；
-    // 飞牛客户端内：显示「选择文件夹…」按钮。
-    function applyUploadPathMode() {
-        if (!panel || typeof window.isFnosDirectBrowser !== 'function') return;
-        window.isFnosDirectBrowser().then(function (direct) {
-            if (!panel) return;
-            var nativeRow = panel.querySelector('[data-upload-native-row]');
-            var tip = panel.querySelector('[data-upload-direct-tip]');
-            if (!nativeRow || !tip) return;
-            nativeRow.style.display = direct ? 'none' : '';
-            tip.style.display = direct ? '' : 'none';
-        });
     }
 
     function load() {
@@ -374,7 +359,9 @@
             return postUploadPath(folder);
         }).catch(function (err) {
             var msg = (err && err.message) || '无法打开飞牛目录选择器';
-            if (GW.toast) GW.toast(msg, 'error');
+            // 这里都是「确实无法唤起选择器」的原因，用弹窗展示，避免 toast 一闪而过。
+            if (GW.confirm) GW.confirm(msg, { okText: '知道了', hideCancel: true });
+            else if (GW.toast) GW.toast(msg, 'error');
         }).then(function () {
             // 成功 / 取消 / 失败三条路径都恢复按钮。
             btn.disabled = false;

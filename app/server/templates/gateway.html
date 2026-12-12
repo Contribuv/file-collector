@@ -206,33 +206,33 @@ async function getTrimSdk() {
     return trimSdk;
 }
 
-// 判断当前是否为浏览器直连（或没有可用的飞牛宿主桥）。
-async function isFnosDirectBrowser() {
-    try {
-        if (window.parent === window) return true;
-        let sdk = trimSdk;
-        if (!sdk) {
-            sdk = await Promise.race([
-                getTrimSdk(),
-                new Promise(function (_, reject) {
-                    setTimeout(function () { reject(new Error('飞牛 SDK 初始化超时')); }, 1500);
-                })
-            ]);
-        }
-        if (sdk.isStandaloneWeb) return true;
-        return typeof sdk.pickSharedFile !== 'function';
-    } catch (e) {
-        return true;
-    }
+// 没有检测到飞牛宿主桥时的统一原因说明：真机上如果只是 SDK 初始化慢，
+// 会先等待一段时间再下结论，避免把「可用」误判成「不支持」。
+const FNOS_BRIDGE_HINT = '当前页面没有检测到飞牛宿主环境（可能是在普通浏览器里直接打开，或飞牛 App 的内嵌浏览器未开放选择器桥接）。请在飞牛桌面或飞牛 App 内打开本页面后重试；若已经在 App 内，请把飞牛 App / 系统升级到最新版本。';
+
+// 是否是「确实没有宿主桥」：SDK 自己判定为独立网页（顶层无宿主），且没有 App 注入的 WebView 桥。
+function fnosBridgeMissing(sdk) {
+    var iosBridge = !!(window.webkit && window.webkit.messageHandlers);
+    var appBridge = window.flutter_inappwebview || iosBridge || window.FNOSBridge || window.trimBridge;
+    if (appBridge) return false;
+    return !!(sdk && sdk.isStandaloneWeb);
 }
 
 async function pickFnosFolder() {
-    const sdk = await getTrimSdk();
-    if (sdk.isStandaloneWeb) {
-        throw new Error('浏览器直接访问时无法打开飞牛目录选择器，请在飞牛桌面或飞牛 App 中操作');
+    let sdk = null;
+    try {
+        sdk = await Promise.race([
+            getTrimSdk(),
+            new Promise(function (_, reject) {
+                // 真机首次加载 SDK 可能较慢，给足 8 秒再判定失败。
+                setTimeout(function () { reject(new Error('sdk-timeout')); }, 8000);
+            })
+        ]);
+    } catch (e) {
+        throw new Error('加载飞牛目录选择器超时或失败，暂时无法打开。请在飞牛桌面或飞牛 App 内重试；若持续失败，请升级飞牛系统/客户端。');
     }
-    if (typeof sdk.pickSharedFile !== 'function') {
-        throw new Error('当前飞牛客户端版本不支持应用共享目录授权，请升级飞牛客户端/系统');
+    if (!sdk || typeof sdk.pickSharedFile !== 'function') {
+        throw new Error('当前飞牛系统版本不支持「应用共享目录授权」（pickSharedFile），请把飞牛系统升级到支持共享授权的新版本。');
     }
     let result = null;
     try {
@@ -243,7 +243,9 @@ async function pickFnosFolder() {
             creatable: true
         });
     } catch (e) {
-        // 宿主取消时可能直接 reject，统一按「未选择目录」处理，不弹错误。
+        // 宿主取消时可能直接 reject，按「未选择目录」处理；
+        // 但普通浏览器里调用本就走不通，需要把原因告诉用户。
+        if (fnosBridgeMissing(sdk)) throw new Error(FNOS_BRIDGE_HINT);
         result = null;
     }
     // 只有真的拿到授权目录才算成功。宿主在用户取消时可能返回
@@ -252,6 +254,7 @@ async function pickFnosFolder() {
     const data = result && result.data;
     const paths = Array.isArray(data) ? data : (typeof data === 'string' ? [data] : []);
     if (paths.length) return paths[0];
+    // 正常返回但没有路径，视为用户取消；不弹任何提示。
     return null;
 }
 </script>
@@ -1019,7 +1022,7 @@ async function pickFnosFolder() {
                                 <li><b>禁止上传的文件类型</b>：黑名单，默认禁 <code>.exe .php .sh .bat</code> 这类危险文件，空格分隔，留空用系统默认。</li>
                             </ul>
                             <h3>4. 上传路径</h3>
-                            <p>文件默认存在应用数据目录，想存到别的硬盘就点<b>「选择文件夹…」</b>，由飞牛弹出应用共享授权目录选择器并自动完成授权。保存后会自动把数据库中已有文件记录的路径迁移到新目录；<strong>只改记录，不会自动搬移磁盘文件</strong>，旧文件需要自行移动。浏览器直接访问时无法唤起授权选择器，请到飞牛桌面或飞牛 App 中操作。<br>如选择过的文件夹在第二次选择时是灰色的、无法选中，请在飞牛「应用设置」中删除该应用的历史授权文件夹，之后即可再次选中。</p>
+                            <p>文件默认存在应用数据目录，想存到别的硬盘就点<b>「选择文件夹…」</b>，由飞牛弹出应用共享授权目录选择器并自动完成授权。保存后会自动把数据库中已有文件记录的路径迁移到新目录；<strong>只改记录，不会自动搬移磁盘文件</strong>，旧文件需要自行移动。该按钮在任何环境都会显示；如果当前环境无法唤起选择器（例如在普通浏览器中直接打开），会弹窗说明具体原因。<br>如选择过的文件夹在第二次选择时是灰色的、无法选中，请在飞牛「应用设置」中删除该应用的历史授权文件夹，之后即可再次选中。</p>
                             <h3>5. 功能开关</h3>
                             <ul>
                                 <li><b>允许用户注册</b>：开启后别人能用邀请码注册你的账号。</li>

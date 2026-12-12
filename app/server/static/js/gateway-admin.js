@@ -146,7 +146,7 @@
                 '<div class="gwa-modal" style="max-width:380px">' +
                 '<div class="gwa-modal-body" style="font-size:14px;line-height:1.7"></div>' +
                 '<div class="gwa-modal-foot">' +
-                '<button type="button" class="btn btn-default btn-sm" data-act="cancel">取消</button>' +
+                (opts.hideCancel ? '' : '<button type="button" class="btn btn-default btn-sm" data-act="cancel">取消</button>') +
                 (opts.extraText ? '<button type="button" class="btn btn-default btn-sm" data-act="extra">' + opts.extraText + '</button>' : '') +
                 '<button type="button" class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + ' btn-sm" data-act="ok">' +
                 (opts.okText || '确定') + '</button>' +

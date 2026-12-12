@@ -45,7 +45,7 @@
   --accent-soft: rgba(168, 177, 255, .12);
   --chip: rgba(255, 255, 255, .06);
   --nav-bg: rgba(27, 27, 31, .84);
-  --shot-shadow: 0 34px 70px -46px rgba(0, 0, 0, .9);
+  --shot-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 14px 32px -22px rgba(0, 0, 0, .6);
   --bg-0: rgba(27, 27, 31, 0);
 
   --font: 'Geist', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
@@ -73,7 +73,7 @@ html[data-theme="light"] {
   --accent-soft: rgba(47, 109, 246, .08);
   --chip: rgba(27, 27, 31, .05);
   --nav-bg: rgba(247, 248, 250, .86);
-  --shot-shadow: 0 30px 60px -44px rgba(27, 27, 31, .5);
+  --shot-shadow: 0 1px 2px rgba(27, 27, 31, .05), 0 14px 32px -22px rgba(27, 27, 31, .28);
   --bg-0: rgba(247, 248, 250, 0);
 }
 
@@ -166,7 +166,7 @@ code {
   letter-spacing: -.01em;
   white-space: nowrap;
 }
-.brand__mark { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.brand__mark { width: 28px; height: 28px; flex: none; }
 .brand__name { line-height: 1; }
 
 .nav__menu {
@@ -1030,7 +1030,7 @@ main { padding-top: var(--nav-h); }
   .shell { padding-inline: 14px; }
   .nav__inner { gap: 6px; }
   .brand { gap: 7px; }
-  .brand__mark { width: 24px; height: 24px; border-radius: 7px; }
+  .brand__mark { width: 24px; height: 24px; }
   .brand__name { font-size: 15px; }
   .nav__right { gap: 4px; }
   .nav__right .btn--sm { height: 32px; padding: 0 10px; font-size: 12.5px; }

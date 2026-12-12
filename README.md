@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.5-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.7.6-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -325,12 +325,17 @@ GET /api/status
 
 ## 📋 更新日志
 
+### v2.7.6
+- **选择文件夹按钮始终显示**：浏览器直连和飞牛网关内嵌环境都会显示「选择文件夹…」，不再因为环境判断把按钮隐藏
+- **无法唤起时说明原因**：普通浏览器直连、飞牛 SDK 加载失败、系统版本不支持共享授权时，点击按钮会弹窗提示具体原因
+- **放宽真机等待时间**：飞牛 App 内首次加载选择器可能较慢，SDK 等待时间由 1.5 秒放宽到 8 秒，避免误判为不支持
+
+<details>
+<summary><b>📜 历史版本（v2.7.5 及更早，点击展开）</b></summary>
+
 ### v2.7.5
 - **上传路径补充授权说明**：选择过的文件夹第二次会置灰无法选中，可在飞牛「应用设置」删除历史授权文件夹后再次选择
 - **TXT 阅读器滚动条跟随主题**：浅色、深色、护眼三种主题下滚动条颜色自动适配
-
-<details>
-<summary><b>📜 历史版本（v2.7.4 及更早，点击展开）</b></summary>
 
 ### v2.7.4
 - **修复取消目录选择误报「Operation failed」**：飞牛宿主在用户取消时返回 `code != 0` + `msg: "Operation failed"`，旧逻辑把它当授权失败弹窗；现在只有真正拿到授权目录才算成功，取消时静默恢复按钮

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.6-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.7.7-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,14 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.7.7
+- **反馈建议页新增「下载日志」**：一键导出 ZIP 诊断包，包含环境信息、应用设置、链接/上传/下载/操作日志 CSV，以及最近约 1 MB 运行日志
+- **敏感信息自动掩码**：密码、密钥、令牌、通行码统一替换为 `***`
+- **按角色导出**：管理员导出全站数据，普通用户只导出本人名下的链接与记录
+
+<details>
+<summary><b>📜 历史版本（v2.7.6 及更早，点击展开）</b></summary>
 
 ### v2.7.6
 - **选择文件夹按钮始终显示**：浏览器直连和飞牛网关内嵌环境都会显示「选择文件夹…」，不再因为环境判断把按钮隐藏

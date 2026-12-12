@@ -1118,7 +1118,7 @@ async function pickFnosFolder() {
                 </div>
             </div>
 
-            <!-- 反馈建议：只提供邮箱与环境信息，用户自行用邮箱发送，页面零网络请求 -->
+            <!-- 反馈建议：邮箱 + 环境信息 + 诊断日志（仅在点击下载时请求一次接口） -->
             <div class="mac-section" id="section-feedback">
                 <h2>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1154,6 +1154,19 @@ async function pickFnosFolder() {
                     <div class="fb-env-box" id="fbEnvBox"></div>
                     <div class="gwa-hint" style="margin-top:10px;">
                         这些信息有助于定位版本、平台和网络配置问题；复制后可直接粘贴到邮件正文，发送前请确认不包含不希望外传的地址。
+                    </div>
+                </div>
+
+                <div class="gwa-card">
+                    <div class="fb-card-head">
+                        <div class="gwa-card-title" style="margin:0;">诊断日志</div>
+                        <button class="btn btn-primary btn-sm" onclick="downloadFeedbackLogs(this)">下载日志</button>
+                    </div>
+                    <div class="gwa-hint" style="margin-top:10px;">
+                        导出环境信息、设置、链接与上传/下载/操作日志，以及最近约 1 MB 的运行日志（ZIP）。反馈问题时作为邮件附件一起发送，能更快定位问题。管理员导出全站数据，普通用户只导出自己名下的链接与记录。
+                    </div>
+                    <div class="fb-warn">
+                        日志包可能包含文件名、访问 IP、目录路径等信息，密码、密钥、通行码会自动替换为 ***。发送前请先打开压缩包确认，删除不希望外传的内容。
                     </div>
                 </div>
             </div>
@@ -1800,8 +1813,8 @@ function rpCopyUrl() {
 }
 
 // ============================================================
-// 反馈建议：只展示邮箱与环境信息，由用户自己用邮箱发送。
-// 本页不发任何网络请求，也不收集用户填写的内容。
+// 反馈建议：邮箱 + 环境信息 + 诊断日志下载。
+// 页面加载时不发请求；只有点击「下载日志」才会请求一次打包接口。
 // ============================================================
 const FEEDBACK_EMAIL = 'website@infowe.site';
 
@@ -1840,6 +1853,59 @@ function renderFeedbackEnv() {
 
 function copyFeedbackEnv() {
     copyTextSafe(feedbackEnvText(), '环境信息已复制');
+}
+
+// 下载反馈诊断日志 ZIP：环境信息 + 设置 + 各类日志 CSV + app.log 尾部。
+// 失败时用弹窗说明原因（toast 容易一闪而过，用户来不及看清）。
+async function downloadFeedbackLogs(btn) {
+    if (!btn || btn.disabled) return;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '正在打包…';
+    try {
+        const base = (window.GW && GW.apiBase) || '/gateway/admin/api';
+        const res = await fetch(base + '/feedback/logs', {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+        });
+        if (!res.ok) {
+            let msg = '日志下载失败（HTTP ' + res.status + '）';
+            try {
+                const data = await res.json();
+                if (data && data.message) msg = data.message;
+            } catch (e) { /* 非 JSON 响应，保留默认提示 */ }
+            throw new Error(msg);
+        }
+        const blob = await res.blob();
+        const cd = res.headers.get('Content-Disposition') || '';
+        let name = 'file-collector-logs.zip';
+        const star = cd.match(/filename\*=UTF-8''([^;]+)/i);
+        const plain = cd.match(/filename="?([^";]+)"?/i);
+        if (star) {
+            try { name = decodeURIComponent(star[1]); } catch (e) { name = star[1]; }
+        } else if (plain) {
+            name = plain[1];
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        if (window.GW && GW.toast) {
+            GW.toast('日志包已开始下载，可在反馈邮件中作为附件发送', 'success');
+        }
+    } catch (err) {
+        const msg = (err && err.message) || '日志下载失败，请稍后重试';
+        if (window.GW && GW.confirm) GW.confirm(msg, { okText: '知道了', hideCancel: true });
+        else alert(msg);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+    }
 }
 
 // 复制「公网访问地址」卡片里被内置反代接管的地址

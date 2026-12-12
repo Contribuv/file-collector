@@ -2170,3 +2170,296 @@ def list_activity_logs(page=1, per_page=50, category='', action='', q=''):
             conn.close()
         except Exception:
             pass
+
+
+# ============================================================
+# 反馈建议 · 诊断日志打包
+# ============================================================
+_FEEDBACK_MASK_KEYWORDS = ('password', 'passwd', 'secret', 'token', 'hash', 'passcode')
+
+
+def _feedback_masked(value, key=''):
+    """敏感配置项做掩码，避免把密码/密钥/通行码带进反馈包。"""
+    text = '' if value is None else str(value)
+    k = (key or '').lower()
+    # 有效期一类的数值配置不是凭据，保留原值便于排查问题。
+    if k.endswith('_ttl') or k.endswith('_ttl_minutes') or k.endswith('_minutes'):
+        return text
+    if any(x in k for x in _FEEDBACK_MASK_KEYWORDS):
+        return '***' if text else ''
+    return text
+
+
+def _feedback_size(n):
+    """字节数转可读文本。"""
+    try:
+        n = float(n)
+    except (TypeError, ValueError):
+        return '未知'
+    if n < 1024:
+        return '%d B' % n
+    for unit in ('KB', 'MB', 'GB'):
+        n /= 1024.0
+        if n < 1024 or unit == 'GB':
+            return '%.1f %s' % (n, unit)
+    return '%.1f GB' % n
+
+
+def _feedback_csv(rows, columns, headers):
+    """把 sqlite Row 列表写成 CSV 字节（带 BOM，方便 Excel 打开）。"""
+    import csv
+    import io
+
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator='\n')
+    writer.writerow(headers)
+    for row in rows:
+        keys = row.keys()
+        writer.writerow([row[c] if c in keys else '' for c in columns])
+    return buf.getvalue().encode('utf-8-sig')
+
+
+_FEEDBACK_LOG_SECRET_RE = re.compile(
+    r'(?i)\b(token|expires|passcode|password|secret)=([^&\s"\'<>]+)')
+
+
+def _feedback_tail(path, limit=1024 * 1024):
+    """读取日志文件尾部指定字节，尽量从整行开始，并掩码 URL 中的敏感参数。"""
+    try:
+        if not os.path.isfile(path):
+            return None
+        with open(path, 'rb') as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            f.seek(max(0, size - limit))
+            data = f.read()
+        prefix = b''
+        if size > limit:
+            idx = data.find(b'\n')
+            if idx >= 0:
+                data = data[idx + 1:]
+            prefix = ('…（仅保留最近 %s）\n' % _feedback_size(limit)).encode('utf-8')
+        # 运行日志可能包含带下载令牌 / 通行证的请求路径，统一替换后再写入压缩包。
+        text = data.decode('utf-8', 'replace')
+        text = _FEEDBACK_LOG_SECRET_RE.sub(lambda m: m.group(1) + '=***', text)
+        return prefix + text.encode('utf-8')
+    except Exception:
+        return None
+
+
+def build_feedback_logs(user_id, is_admin):
+    """生成反馈诊断日志 ZIP，返回 (bytes, filename)。
+
+    管理员包含全站数据；普通用户只包含本人名下的链接与记录。
+    配置中的密码、密钥、通行码统一掩码，不写入压缩包。
+    """
+    import io
+    import platform as _platform
+    import sys as _sys
+    import zipfile
+
+    from flask import has_request_context, request, session
+
+    a = _app()
+    conn = _db()
+    try:
+        version = str(getattr(a, 'VERSION', '') or 'unknown')
+        filename = 'file-collector-%s-logs-%s.zip' % (
+            version, datetime.now().strftime('%Y%m%d-%H%M%S'))
+
+        try:
+            db_size = os.path.getsize(a.DB_PATH)
+        except OSError:
+            db_size = 0
+
+        try:
+            fnos_version = a.get_fnos_system_version() or ''
+        except Exception:
+            fnos_version = ''
+
+        started = getattr(a, 'APP_STARTED_AT', None)
+        try:
+            start_text = started.strftime('%Y-%m-%d %H:%M:%S') if started else '未知'
+        except Exception:
+            start_text = str(started or '未知')
+
+        lines = [
+            '文件收集器 · 反馈诊断日志',
+            '生成时间：' + datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            '',
+            '== 应用 ==',
+            '应用版本：' + version,
+            '进程启动时间：' + start_text,
+            '数据目录：' + str(getattr(a, 'DATA_DIR', '')),
+            '上传目录：' + str(a.get_upload_base()),
+            '自定义上传路径：' + (a.get_setting('custom_upload_path', '') or '未设置'),
+            '服务端口：' + str(getattr(a, 'PORT', '')),
+            '数据库大小：' + _feedback_size(db_size),
+            '',
+            '== 系统 ==',
+            'Python：' + _sys.version.split()[0],
+            '操作系统：' + _platform.platform(),
+            'CPU 架构：' + _platform.machine(),
+            '飞牛版本：' + (fnos_version or '未知'),
+            '',
+            '== 当前访问 ==',
+        ]
+        try:
+            current_name = session.get('username') or ''
+        except Exception:
+            current_name = ''
+        lines.append('账号：' + str(current_name) +
+                     ('（管理员）' if is_admin else '（普通用户）'))
+        if has_request_context():
+            try:
+                lines.append('访问地址：' + request.host_url.rstrip('/') + request.path)
+            except Exception:
+                pass
+            try:
+                lines.append('浏览器：' + (request.headers.get('User-Agent') or ''))
+            except Exception:
+                pass
+            try:
+                lines.append('客户端 IP：' + (a._get_client_ip() or ''))
+            except Exception:
+                pass
+
+        lines += ['', '== 数据库行数 ==']
+        for table in ('users', 'links', 'upload_records', 'download_logs',
+                      'upload_logs', 'activity_logs', 'invite_codes'):
+            try:
+                n = conn.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0]
+                lines.append('%s：%s' % (table, n))
+            except Exception:
+                continue
+        environment = '\n'.join(lines).encode('utf-8')
+
+        # 配置：管理员看全局设置，普通用户只看个人设置；敏感项一律掩码。
+        if is_admin:
+            setting_rows = conn.execute(
+                'SELECT key, value FROM settings ORDER BY key').fetchall()
+            setting_title = '== 应用设置（敏感项已掩码）=='
+        else:
+            setting_rows = conn.execute(
+                'SELECT key, value FROM user_settings WHERE user_id = ? ORDER BY key',
+                (user_id,)).fetchall()
+            setting_title = '== 个人设置（敏感项已掩码）=='
+        setting_lines = [setting_title]
+        for row in setting_rows:
+            setting_lines.append('%s = %s' % (
+                row['key'], _feedback_masked(row['value'], row['key'])))
+        settings_text = '\n'.join(setting_lines).encode('utf-8')
+
+        limit = 1000
+        link_cols = ('id', 'user_id', 'title', 'status', 'created_at', 'expires_at',
+                     'collect_slug', 'share_slug', 'collect_enabled', 'share_enabled')
+        link_headers = ('ID', '用户ID', '标题', '状态', '创建时间', '过期时间',
+                        '收集页标识', '分享页标识', '收集页启用', '分享页启用')
+        record_cols = ('id', 'link_id', 'original_name', 'file_size', 'uploaded_at',
+                       'uploader_ip', 'uploader_name', 'download_count', 'source')
+        record_headers = ('ID', '链接ID', '原始文件名', '文件大小(字节)', '上传时间',
+                          '上传者IP', '上传者', '下载次数', '来源')
+        upload_cols = ('id', 'record_id', 'link_id', 'uploader_ip', 'event',
+                       'event_time', 'success', 'uploader_name', 'details')
+        upload_headers = ('ID', '记录ID', '链接ID', '上传者IP', '事件', '事件时间',
+                          '是否成功', '上传者', '详情')
+        download_cols = ('id', 'record_id', 'downloader_ip', 'downloaded_at',
+                         'source', 'user_agent')
+        download_headers = ('ID', '记录ID', '下载者IP', '下载时间', '来源', 'User-Agent')
+        activity_cols = ('id', 'created_at', 'user_id', 'username', 'category',
+                         'action', 'target', 'detail', 'ip')
+        activity_headers = ('ID', '时间', '用户ID', '用户名', '分类', '动作',
+                            '目标', '详情', 'IP')
+
+        if is_admin:
+            links = conn.execute(
+                'SELECT ' + ', '.join(link_cols) + ' FROM links '
+                'ORDER BY created_at DESC LIMIT ?', (limit,)).fetchall()
+            records = conn.execute(
+                'SELECT ' + ', '.join(record_cols) + ' FROM upload_records '
+                'ORDER BY uploaded_at DESC LIMIT ?', (limit,)).fetchall()
+            upload_logs = conn.execute(
+                """SELECT id, record_id, link_id, uploader_ip, event, event_time,
+                          success, uploader_name, substr(details, 1, 1000) AS details
+                   FROM upload_logs ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+            download_logs = conn.execute(
+                """SELECT id, record_id, downloader_ip, downloaded_at, source,
+                          substr(user_agent, 1, 300) AS user_agent
+                   FROM download_logs ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+            activity = conn.execute(
+                'SELECT ' + ', '.join(activity_cols) + ' FROM activity_logs '
+                'ORDER BY id DESC LIMIT ?', (limit,)).fetchall()
+        else:
+            links = conn.execute(
+                'SELECT ' + ', '.join(link_cols) + ' FROM links WHERE user_id = ? '
+                'ORDER BY created_at DESC LIMIT ?', (user_id, limit)).fetchall()
+            records = conn.execute(
+                """SELECT r.id, r.link_id, r.original_name, r.file_size, r.uploaded_at,
+                          r.uploader_ip, r.uploader_name, r.download_count, r.source
+                   FROM upload_records r INNER JOIN links l ON r.link_id = l.id
+                   WHERE l.user_id = ? ORDER BY r.uploaded_at DESC LIMIT ?""",
+                (user_id, limit)).fetchall()
+            upload_logs = conn.execute(
+                """SELECT ul.id, ul.record_id, ul.link_id, ul.uploader_ip, ul.event,
+                          ul.event_time, ul.success, ul.uploader_name,
+                          substr(ul.details, 1, 1000) AS details
+                   FROM upload_logs ul INNER JOIN links l ON ul.link_id = l.id
+                   WHERE l.user_id = ? ORDER BY ul.id DESC LIMIT ?""",
+                (user_id, limit)).fetchall()
+            download_logs = conn.execute(
+                """SELECT d.id, d.record_id, d.downloader_ip, d.downloaded_at,
+                          d.source, substr(d.user_agent, 1, 300) AS user_agent
+                   FROM download_logs d
+                   INNER JOIN upload_records r ON d.record_id = r.id
+                   INNER JOIN links l ON r.link_id = l.id
+                   WHERE l.user_id = ? ORDER BY d.id DESC LIMIT ?""",
+                (user_id, limit)).fetchall()
+            activity = conn.execute(
+                'SELECT ' + ', '.join(activity_cols) + ' FROM activity_logs '
+                'WHERE user_id = ? ORDER BY id DESC LIMIT ?',
+                (user_id, limit)).fetchall()
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    readme = (
+        '文件收集器 · 反馈诊断日志包\n'
+        '================================\n\n'
+        '内容说明：\n'
+        '  environment.txt          应用版本、运行环境、路径与数据库概况\n'
+        '  settings.txt             应用设置（密码、密钥、通行码已掩码）\n'
+        '  data/links.csv           收集链接列表（不含通行证）\n'
+        '  data/upload_records.csv  上传文件记录\n'
+        '  data/upload_logs.csv     上传事件日志\n'
+        '  data/download_logs.csv   下载日志\n'
+        '  data/activity_logs.csv   操作日志\n'
+        '  logs/app.log             应用运行日志（最近约 1 MB）\n\n'
+        '权限说明：\n'
+        '  管理员下载包含全站数据；普通用户仅包含本人名下的链接与记录。\n\n'
+        '发送前提醒：\n'
+        '  日志可能包含文件名、访问 IP、目录路径等信息。请先打开压缩包确认，\n'
+        '  删除不希望外传的内容后再作为邮件附件发送。\n'
+    )
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr('README.txt', readme)
+        zf.writestr('environment.txt', environment)
+        zf.writestr('settings.txt', settings_text)
+        zf.writestr('data/links.csv', _feedback_csv(links, link_cols, link_headers))
+        zf.writestr('data/upload_records.csv',
+                    _feedback_csv(records, record_cols, record_headers))
+        zf.writestr('data/upload_logs.csv',
+                    _feedback_csv(upload_logs, upload_cols, upload_headers))
+        zf.writestr('data/download_logs.csv',
+                    _feedback_csv(download_logs, download_cols, download_headers))
+        zf.writestr('data/activity_logs.csv',
+                    _feedback_csv(activity, activity_cols, activity_headers))
+        log_dir = os.path.join(str(getattr(a, 'DATA_DIR', '')), 'logs')
+        for name in ('app.log', 'app.log.1'):
+            data = _feedback_tail(os.path.join(log_dir, name))
+            if data:
+                zf.writestr('logs/' + name, data)
+    return buf.getvalue(), filename

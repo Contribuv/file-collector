@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.7.6"
+VERSION = "2.7.7"
 
 
 _FNOS_VERSION_CACHE = {'value': '', 'ts': 0.0}
@@ -555,6 +555,30 @@ logging.basicConfig(
     datefmt='%Y-%m-%d %H:%M:%S'
 )
 logger = logging.getLogger('file_collector')
+APP_STARTED_AT = datetime.now()
+
+# 应用日志同时落盘，供「反馈建议 → 下载日志」打包导出。
+# 只保留最近 2MB × 4 个文件，避免长期运行占满数据目录。
+LOG_DIR = os.path.join(DATA_DIR, 'logs')
+LOG_PATH = os.path.join(LOG_DIR, 'app.log')
+try:
+    from logging.handlers import RotatingFileHandler
+
+    os.makedirs(LOG_DIR, exist_ok=True)
+    _has_file_handler = any(
+        isinstance(h, RotatingFileHandler)
+        and os.path.abspath(getattr(h, 'baseFilename', '')) == os.path.abspath(LOG_PATH)
+        for h in logging.getLogger().handlers
+    )
+    if not _has_file_handler:
+        _file_handler = RotatingFileHandler(
+            LOG_PATH, maxBytes=2 * 1024 * 1024, backupCount=3, encoding='utf-8')
+        _file_handler.setFormatter(logging.Formatter(
+            '%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'))
+        logging.getLogger().addHandler(_file_handler)
+except Exception as _log_exc:
+    logger.warning('应用日志文件初始化失败：%s', _log_exc)
 
 # 默认设置
 DEFAULT_MAX_FILE_SIZE_GB = 1

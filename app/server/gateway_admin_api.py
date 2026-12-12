@@ -625,6 +625,31 @@ def api_activity_logs():
     return jsonify({'ok': True, **data})
 
 
+# ============================================================
+# 反馈建议 · 诊断日志（登录用户可用；管理员含全站数据）
+# ============================================================
+@gateway_admin_bp.route('/api/feedback/logs')
+def api_feedback_logs():
+    """打包下载反馈诊断日志（环境信息 / 设置 / 各类日志 CSV / app.log）。
+
+    GET 请求，无需 CSRF；普通用户只导出本人名下数据，敏感配置项已掩码。
+    """
+    import io
+
+    from flask import send_file
+
+    from admin_services import build_feedback_logs
+
+    data, filename = build_feedback_logs(
+        session.get('user_id'), bool(session.get('is_admin')))
+    return send_file(
+        io.BytesIO(data),
+        mimetype='application/zip',
+        as_attachment=True,
+        download_name=filename,
+    )
+
+
 def _app_module():
     """惰性获取 app 模块（避免循环导入）。"""
     import app as _app

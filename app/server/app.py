@@ -131,7 +131,7 @@ def _minify_html(html: str) -> str:
 # ============================================================
 # 配置 - 适配 fnOS 环境
 # ============================================================
-VERSION = "2.7.8"
+VERSION = "2.7.9"
 
 
 _FNOS_VERSION_CACHE = {'value': '', 'ts': 0.0}
@@ -975,6 +975,33 @@ def init_db():
             logger.info(f"已清理 {deleted_count} 条孤儿记录（文件已不存在）")
     except Exception as e:
         logger.error(f"数据库迁移错误(orphan cleanup): {e}")
+
+    # 校正「手动导入」记录的时间：旧版本把同一次扫描发现的所有文件都写成扫描时刻，
+    # 记录页会出现整批文件时间完全相同（例如都是 01:11:11）。
+    # 这里按文件自身修改时间重新校正，未变化的记录不写库。
+    try:
+        manual_records = conn.execute(
+            "SELECT id, stored_path, uploaded_at FROM upload_records WHERE source = 'manual'"
+        ).fetchall()
+        fixed_count = 0
+        for r in manual_records:
+            try:
+                p = r['stored_path']
+                if not p or not os.path.isfile(p):
+                    continue
+                file_time = datetime.fromtimestamp(
+                    os.path.getmtime(p)).strftime('%Y-%m-%d %H:%M:%S')
+                if file_time != r['uploaded_at']:
+                    conn.execute("UPDATE upload_records SET uploaded_at = ? WHERE id = ?",
+                                 (file_time, r['id']))
+                    fixed_count += 1
+            except OSError:
+                continue
+        if fixed_count > 0:
+            conn.commit()
+            logger.info(f"已按文件修改时间校正 {fixed_count} 条手动导入记录")
+    except Exception as e:
+        logger.error(f"数据库迁移错误(manual uploaded_at): {e}")
 
     try:
         cursor = conn.execute("PRAGMA table_info(links)")
@@ -2500,10 +2527,17 @@ def scan_link_folder(link_id, conn=None):
                     continue
                 
                 file_size = os.path.getsize(filepath)
+                # 手动放入的文件没有「上传动作」，记录时间取文件自身的修改时间。
+                # 历史版本统一写成扫描时刻，导致同一批文件全部显示同一个时间。
+                try:
+                    file_time = datetime.fromtimestamp(
+                        os.path.getmtime(filepath)).strftime('%Y-%m-%d %H:%M:%S')
+                except OSError:
+                    file_time = now_str
                 # 保留相对子目录结构到 stored_name（与在线上传的 relpath 口径一致，供记录页按文件夹分组显示）
                 stored_name = filename if rel_dir == '.' else (rel_dir.replace(os.sep, '/') + '/' + filename)
                 batch.append((link_id, user_id or '', filename, stored_name, os.path.abspath(filepath),
-                             file_size, uploader_name, 'manual', now_str, 'manual'))
+                             file_size, uploader_name, 'manual', file_time, 'manual'))
                 new_files.append(filepath)
                 existing_paths.add(_norm_fs_path(filepath))
         

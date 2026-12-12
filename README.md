@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.8-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.7.9-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,14 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.7.9
+- **修复记录时间全部相同**：手动放入收集目录的文件由后台扫描登记时，旧逻辑把同一批文件的时间全部写成扫描那一刻，记录页会出现几十个文件显示同一个时间（例如都是 `01:11:11`）
+- **改用文件自身时间**：扫描登记时取文件的修改时间，与飞牛文件管理器显示的时间一致
+- **历史数据自动校正**：升级后首次启动会按文件修改时间重新校正已有的手动导入记录，无需手动处理
+
+<details>
+<summary><b>📜 历史版本（v2.7.8 及更早，点击展开）</b></summary>
 
 ### v2.7.8
 - **修复升级/重装后网关 502（Bad Gateway）**：旧版本停止时记录的进程 PID 偶发与实际 Gunicorn 主进程不一致，旧进程残留并占用 `5557` 端口，飞牛 `checkport` 误判应用仍在运行，安装完成后不再启动新版本，网关转发失败
@@ -1294,6 +1302,7 @@ GET /api/status
 
 **部署与界面**：响应式 UI（桌面 + 移动端）、访问配置（公网地址唯一入口）、页尾自定义、首页介绍页（可开关）、支持 x86 / ARM 平台
 
+</details>
 </details>
 </details>
 </details>

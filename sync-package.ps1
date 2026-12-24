@@ -76,7 +76,7 @@ if (-not $FnPack) {
         # 优先使用项目根目录的 fnpack（需支持 --key/--cert 签名，建议 1.3.4+）
         "$SourceDir\fnpack.exe",
         "$SourceDir\..\fnpack.exe",
-        "C:\Users\65198\CodeBuddy\文件收集\fnpack.exe"
+        "E:\文件收集\fnpack.exe"
     )
     if (-not $FnPack) {
         foreach ($c in $candidates) {

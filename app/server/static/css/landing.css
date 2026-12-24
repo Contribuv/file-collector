@@ -245,7 +245,7 @@ html[data-theme="light"] .icon-moon { display: block; }
   height: 50px;
   padding: 0 28px;
   border: 1px solid transparent;
-  border-radius: 980px;
+  border-radius: 14px;
   font-size: 17px;
   font-weight: 600;
   line-height: 1;
@@ -261,7 +261,7 @@ html[data-theme="light"] .icon-moon { display: block; }
   color: var(--accent);
 }
 .btn--ghost:hover { border-color: var(--accent); }
-.btn--sm { height: 36px; padding: 0 16px; font-size: 14px; }
+.btn--sm { height: 36px; padding: 0 16px; border-radius: 10px; font-size: 14px; }
 
 /* ---------------------------------------------------------------- 分节 */
 main { padding-top: var(--nav-h); }
@@ -1033,7 +1033,7 @@ main { padding-top: var(--nav-h); }
   .brand__mark { width: 24px; height: 24px; }
   .brand__name { font-size: 15px; }
   .nav__right { gap: 4px; }
-  .nav__right .btn--sm { height: 32px; padding: 0 10px; font-size: 12.5px; }
+  .nav__right .btn--sm { height: 32px; padding: 0 10px; border-radius: 9px; font-size: 12.5px; }
   .icon-btn,
   .burger { width: 32px; height: 32px; }
   .intro-card { padding: 22px; }

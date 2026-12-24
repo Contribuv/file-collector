@@ -22,8 +22,8 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261209v') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261209v') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261224v') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261224v') }}">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo_192.png', v=VERSION) }}">
 </head>
 <body data-gateway-prefix="{{ gateway_prefix }}" data-upload-base="{{ upload_base }}" data-is-fn-admin="{{ '1' if is_fn_admin else '0' }}" data-csrf-token="{{ csrf_token }}" data-version="{{ version }}" data-platform="{{ platform_label }}" data-local-url="http://{{ local_ip }}:{{ local_port }}/" data-public-url="{{ public_url or '' }}">
@@ -1118,7 +1118,7 @@ async function pickFnosFolder() {
                 </div>
             </div>
 
-            <!-- 反馈建议：邮箱 + 环境信息 + 诊断日志（仅在点击下载时请求一次接口） -->
+            <!-- 反馈建议：微信 + 环境信息 + 诊断日志（仅在点击下载时请求一次接口） -->
             <div class="mac-section" id="section-feedback">
                 <h2>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1129,20 +1129,28 @@ async function pickFnosFolder() {
                     反馈建议
                 </h2>
                 <div class="gwa-hint" style="padding:0 4px 10px;line-height:1.8;">
-                    功能建议、问题与使用体验，欢迎发邮件给开发者。
+                    功能建议、问题与使用体验，欢迎加豪子微信直接反馈。
                 </div>
 
                 <div class="gwa-card">
                     <div class="fb-card-head">
-                        <div class="gwa-card-title" style="margin:0;">邮件反馈</div>
-                        <button class="btn btn-default btn-sm" onclick="copyTextSafe('website@infowe.site','邮箱已复制')">复制邮箱</button>
+                        <div class="fb-card-heading">
+                            <div class="gwa-card-title" style="margin:0;">微信反馈与粉丝群</div>
+                            <span class="gwa-badge gwa-badge-accent">豪子</span>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="copyTextSafe('HaoGG0824','微信号已复制，去微信搜一搜吧')">复制微信号</button>
                     </div>
-                    <div class="fb-email-box">website@infowe.site</div>
+                    <div class="fb-wx-box">
+                        <div class="fb-wx-meta">
+                            <span class="fb-wx-label">微信号（VX）</span>
+                            <span class="fb-wx-id">HaoGG0824</span>
+                        </div>
+                    </div>
                     <div class="gwa-hint" style="margin-top:10px;">
-                        请用任意邮箱客户端发送邮件到上面的地址。请在邮件中写清操作步骤、预期结果和实际报错。
+                        添加豪子微信后，会拉你进「豪子」粉丝群。发现 bug 或有新功能建议，都可以直接微信说；写清操作步骤、预期结果和实际报错，能更快定位问题。
                     </div>
                     <div class="fb-warn">
-                        请勿发送敏感信息。邮件中不要粘贴密码、访问令牌或公网地址。需要排查问题时，可复制下方环境信息，按需脱敏后再附上。
+                        请勿发送敏感信息。反馈时不要粘贴密码、访问令牌或公网地址。需要排查问题时，可复制下方环境信息，按需脱敏后再发送。
                     </div>
                 </div>
 
@@ -1153,7 +1161,7 @@ async function pickFnosFolder() {
                     </div>
                     <div class="fb-env-box" id="fbEnvBox"></div>
                     <div class="gwa-hint" style="margin-top:10px;">
-                        这些信息有助于定位版本、平台和网络配置问题；复制后可直接粘贴到邮件正文，发送前请确认不包含不希望外传的地址。
+                        这些信息有助于定位版本、平台和网络配置问题；复制后可直接发给豪子，发送前请确认不包含不希望外传的地址。
                     </div>
                 </div>
 
@@ -1163,7 +1171,7 @@ async function pickFnosFolder() {
                         <button class="btn btn-primary btn-sm" onclick="downloadFeedbackLogs(this)">下载日志</button>
                     </div>
                     <div class="gwa-hint" style="margin-top:10px;">
-                        导出环境信息、设置、链接与上传/下载/操作日志，以及最近约 1 MB 的运行日志（ZIP）。反馈问题时作为邮件附件一起发送，能更快定位问题。管理员导出全站数据，普通用户只导出自己名下的链接与记录。
+                        导出环境信息、设置、链接与上传/下载/操作日志，以及最近约 1 MB 的运行日志（ZIP）。反馈问题时发给豪子，能更快定位问题。管理员导出全站数据，普通用户只导出自己名下的链接与记录。
                     </div>
                     <div class="fb-warn">
                         日志包可能包含文件名、访问 IP、目录路径等信息，密码、密钥、通行码会自动替换为 ***。发送前请先打开压缩包确认，删除不希望外传的内容。
@@ -1355,6 +1363,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 反馈页的环境信息（版本 / 平台 / 页面地址 / 浏览器）在本地渲染
     renderFeedbackEnv();
+
+    // 首次进入时的欢迎浮窗（仅首次，记在 localStorage）
+    maybeWelcomeModal();
 });
 
 // ============================================================
@@ -1813,10 +1824,109 @@ function rpCopyUrl() {
 }
 
 // ============================================================
-// 反馈建议：邮箱 + 环境信息 + 诊断日志下载。
+// 反馈建议：微信 + 环境信息 + 诊断日志下载。
 // 页面加载时不发请求；只有点击「下载日志」才会请求一次打包接口。
 // ============================================================
-const FEEDBACK_EMAIL = 'website@infowe.site';
+const FEEDBACK_WECHAT = 'HaoGG0824';
+const WELCOME_SEEN_KEY = 'fc_gateway_welcome_v1';
+
+// 首次进入欢迎浮窗（每个浏览器只弹一次，关闭即记入 localStorage）
+function welcomeSeen() {
+    try { return localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch (e) { return false; }
+}
+function markWelcomeSeen() {
+    try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (e) {}
+}
+
+function showWelcomeModal() {
+    if (!window.GW || !GW.modal) return;
+    // 打开即视为已读，避免刷新后重复弹出
+    markWelcomeSeen();
+    const version = (document.body.dataset.version || '').trim();
+    const bodyHtml = '' +
+        '<div class="welcome">' +
+            '<div class="welcome-hero">' +
+                '<span class="welcome-mark">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="26" height="26">' +
+                        '<path d="M22 12h-6l-2 3h-4l-2-3H2"/>' +
+                        '<path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>' +
+                    '</svg>' +
+                '</span>' +
+                '<div class="welcome-hero-text">' +
+                    '<h3>欢迎使用「文件收集器」</h3>' +
+                    '<p>感谢你的使用，遇到问题或有新想法都欢迎告诉豪子</p>' +
+                '</div>' +
+                (version ? '<span class="welcome-badge">v' + version + '</span>' : '') +
+            '</div>' +
+            '<div class="welcome-list">' +
+                '<div class="welcome-item">' +
+                    '<span class="welcome-ico">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">' +
+                            '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
+                        '</svg>' +
+                    '</span>' +
+                    '<div>' +
+                        '<b>发现 bug 或有新功能建议？</b>' +
+                        '<p>都可以在「反馈建议」里反馈（移动端在底栏「更多」里），豪子会在第一时间修复 bug、安排新功能。</p>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="welcome-item">' +
+                    '<span class="welcome-ico">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">' +
+                            '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>' +
+                            '<circle cx="9" cy="7" r="4"/>' +
+                            '<path d="M23 21v-2a4 4 0 0 0-3-3.87"/>' +
+                            '<path d="M16 3.13a4 4 0 0 1 0 7.75"/>' +
+                        '</svg>' +
+                    '</span>' +
+                    '<div>' +
+                        '<b>加豪子微信，反馈更快</b>' +
+                        '<p>微信搜索 <span class="welcome-wx">' + FEEDBACK_WECHAT + '</span>（点下方复制），bug 与建议都可以直接说，也可以拉你进「豪子」粉丝群。</p>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="welcome-copy">' +
+                '<span>微信号</span>' +
+                '<code>' + FEEDBACK_WECHAT + '</code>' +
+                '<button class="btn btn-primary btn-sm" type="button" data-welcome-copy>复制微信号</button>' +
+            '</div>' +
+            '<div class="welcome-foot">' +
+                '<button class="btn btn-default btn-sm" type="button" data-welcome-nav="manual">使用说明</button>' +
+                '<button class="btn btn-default btn-sm" type="button" data-welcome-nav="feedback">去反馈建议</button>' +
+            '</div>' +
+        '</div>';
+    const modal = GW.modal({
+        title: '初次见面 · 一点说明',
+        width: '560px',
+        className: 'gwa-modal-welcome',
+        bodyHtml: bodyHtml,
+        footerHtml: '<button class="btn btn-primary btn-sm" type="button" data-welcome-ok>我知道了</button>'
+    });
+    modal.el.addEventListener('click', function (e) {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('[data-welcome-copy]')) {
+            copyTextSafe(FEEDBACK_WECHAT, '微信号已复制，去微信搜一搜吧');
+            return;
+        }
+        if (t.closest('[data-welcome-ok]')) {
+            modal.close();
+            return;
+        }
+        const nav = t.closest('[data-welcome-nav]');
+        if (nav) {
+            const target = nav.getAttribute('data-welcome-nav');
+            modal.close();
+            switchSection(target);
+        }
+    });
+}
+
+// 首访判定：仅当本地没有已读标记时才弹出（延迟一点，等 dashboard 首屏渲染完）
+function maybeWelcomeModal() {
+    if (welcomeSeen()) return;
+    setTimeout(showWelcomeModal, 260);
+}
 
 function feedbackFnosInfo() {
     let ver = fnosSystemVersion;
@@ -1896,7 +2006,7 @@ async function downloadFeedbackLogs(btn) {
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         if (window.GW && GW.toast) {
-            GW.toast('日志包已开始下载，可在反馈邮件中作为附件发送', 'success');
+            GW.toast('日志包已开始下载，可发给豪子协助定位', 'success');
         }
     } catch (err) {
         const msg = (err && err.message) || '日志下载失败，请稍后重试';

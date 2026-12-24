@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.9-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.7.10-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -324,6 +324,13 @@ GET /api/status
 ---
 
 ## 📋 更新日志
+
+### v2.7.10
+- **反馈建议页改为微信反馈**：将原来的邮件反馈卡片替换为「微信反馈与粉丝群」，显示微信号 `HaoGG0824`，支持一键复制微信号；环境信息、诊断日志等说明文案同步改为微信反馈
+- **首次进入欢迎浮窗**：首次进入管理面板时弹出「初次见面 · 一点说明」，介绍反馈建议入口与微信号，支持复制微信号、直达「使用说明」与「反馈建议」；仅首次显示，关闭后不再弹出
+
+<details>
+<summary><b>📜 历史版本（v2.7.9 及更早，点击展开）</b></summary>
 
 ### v2.7.9
 - **修复记录时间全部相同**：手动放入收集目录的文件由后台扫描登记时，旧逻辑把同一批文件的时间全部写成扫描那一刻，记录页会出现几十个文件显示同一个时间（例如都是 `01:11:11`）
@@ -1302,6 +1309,7 @@ GET /api/status
 
 **部署与界面**：响应式 UI（桌面 + 移动端）、访问配置（公网地址唯一入口）、页尾自定义、首页介绍页（可开关）、支持 x86 / ARM 平台
 
+</details>
 </details>
 </details>
 </details>

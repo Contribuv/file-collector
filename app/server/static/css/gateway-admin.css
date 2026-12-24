@@ -3426,7 +3426,7 @@ textarea.form-input {
         min-width: 0;
     }
 }
-/* ---- 反馈建议：邮箱地址 + 环境信息 ---- */
+/* ---- 反馈建议：微信号 + 环境信息 ---- */
 #section-feedback .gwa-card + .gwa-card {
     margin-top: 12px;
 }
@@ -3439,16 +3439,176 @@ textarea.form-input {
     margin-bottom: 12px;
 }
 
-.fb-email-box {
-    display: inline-block;
-    max-width: 100%;
-    padding: 8px 12px;
+.fb-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.fb-wx-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
     border-radius: 8px;
     background: var(--gw-fill-0);
+}
+
+.fb-wx-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.fb-wx-label {
+    font-size: 12px;
+    color: var(--gw-text-tertiary);
+}
+
+.fb-wx-id {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
-    font-size: 14px;
-    color: var(--gw-text-primary);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--gw-accent);
     word-break: break-all;
+}
+
+/* ---- 首访欢迎浮窗（每个浏览器只弹一次） ---- */
+.welcome {
+    display: grid;
+    gap: 14px;
+}
+
+.welcome-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--gw-border-light);
+}
+
+.welcome-mark {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--gw-accent-bg);
+    color: var(--gw-accent);
+    border: 1px solid var(--gw-border);
+}
+
+.welcome-hero-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.welcome-hero-text h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gw-text-primary);
+}
+
+.welcome-hero-text p {
+    margin: 3px 0 0;
+    font-size: 12.8px;
+    color: var(--gw-text-tertiary);
+    line-height: 1.5;
+}
+
+.welcome-badge {
+    flex: 0 0 auto;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--gw-accent-bg);
+    color: var(--gw-accent);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.welcome-list {
+    display: grid;
+    gap: 10px;
+}
+
+.welcome-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.welcome-ico {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--gw-fill-0);
+    border: 1px solid var(--gw-border);
+    color: var(--gw-text-secondary);
+}
+
+.welcome-item > div {
+    min-width: 0;
+}
+
+.welcome-item b {
+    font-size: 13px;
+    color: var(--gw-text-primary);
+    font-weight: 600;
+}
+
+.welcome-item p {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--gw-text-secondary);
+}
+
+.welcome-wx {
+    font-weight: 600;
+    color: var(--gw-accent);
+}
+
+.welcome-copy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border-radius: var(--gw-radius-sm);
+    background: var(--gw-fill-0);
+    border: 1px solid var(--gw-border);
+}
+
+.welcome-copy > span {
+    font-size: 12px;
+    color: var(--gw-text-tertiary);
+}
+
+.welcome-copy > code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gw-text-primary);
+    flex: 1 1 auto;
+}
+
+.welcome-foot {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding-top: 2px;
 }
 
 .fb-warn {
@@ -3479,7 +3639,51 @@ textarea.form-input {
         flex-wrap: wrap;
     }
 
-    .fb-email-box {
-        font-size: 13px;
+    .fb-wx-id {
+        font-size: 18px;
+    }
+
+    .welcome {
+        gap: 12px;
+    }
+
+    .welcome-hero {
+        align-items: flex-start;
+        gap: 9px;
+        padding-bottom: 12px;
+    }
+
+    .welcome-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+    }
+
+    .welcome-hero-text h3 {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .welcome-hero-text p {
+        font-size: 12px;
+    }
+
+    .welcome-item p {
+        font-size: 12px;
+        line-height: 1.65;
+    }
+
+    .welcome-copy {
+        gap: 8px;
+        padding: 9px 10px;
+    }
+
+    .welcome-foot {
+        gap: 8px;
+    }
+
+    .welcome-foot .btn {
+        flex: 1 1 auto;
+        justify-content: center;
     }
 }

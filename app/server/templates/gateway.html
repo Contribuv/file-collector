@@ -24,6 +24,7 @@
 </script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261224v') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261224v') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-refresh.css', v=VERSION, b='20261226d') }}">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo_192.png', v=VERSION) }}">
 </head>
 <body data-gateway-prefix="{{ gateway_prefix }}" data-upload-base="{{ upload_base }}" data-is-fn-admin="{{ '1' if is_fn_admin else '0' }}" data-csrf-token="{{ csrf_token }}" data-version="{{ version }}" data-platform="{{ platform_label }}" data-local-url="http://{{ local_ip }}:{{ local_port }}/" data-public-url="{{ public_url or '' }}">
@@ -68,7 +69,7 @@ function applyTheme(theme) {
     updateThemeIcon(theme);
     // 浏览器地址栏/状态栏颜色跟随主题
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#14161a' : '#ffffff');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0c0c0d' : '#f2f3f4');
 }
 
 function updateThemeIcon(theme) {
@@ -76,7 +77,7 @@ function updateThemeIcon(theme) {
     var label = document.getElementById('themeLabel');
     var sheetIcon = document.getElementById('sheetThemeIcon');
     var sheetLabel = document.getElementById('sheetThemeLabel');
-    if (!icon || !label) return;
+    var topbarBtn = document.getElementById('gwThemeBtn');
     var inner, text;
     if (!themeLocked()) {
         // 未手动切换、链接未指定主题：跟随飞牛（fnOS 设什么主题就跟随什么主题）
@@ -89,10 +90,16 @@ function updateThemeIcon(theme) {
         inner = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
         text = '浅色主题';
     }
-    icon.innerHTML = inner;
-    label.textContent = text;
+    // 侧栏旧主题入口已移除，仅保留「更多」抽屉里的主题项（可能不存在）
+    if (icon) icon.innerHTML = inner;
+    if (label) label.textContent = text;
     if (sheetIcon) sheetIcon.innerHTML = inner;
     if (sheetLabel) sheetLabel.textContent = text;
+    // 顶栏外观按钮：悬浮/读屏提示当前主题
+    if (topbarBtn) {
+        topbarBtn.title = '外观：' + text;
+        topbarBtn.setAttribute('aria-label', '外观：' + text);
+    }
 }
 
 function hasUserThemeOverride() {
@@ -264,6 +271,13 @@ async function pickFnosFolder() {
 
         <!-- 侧边栏 -->
         <div class="mac-sidebar">
+            <!-- 品牌块：点击回到信息面板 -->
+            <button type="button" class="gw-brand mobile-hidden" onclick="switchSection('dashboard')" title="回到信息面板">
+                <span class="gw-brand-text">
+                    <span class="gw-brand-name">文件收集器</span>
+                    <span class="gw-brand-sub">管理面板</span>
+                </span>
+            </button>
             <div class="mac-side-group-title mobile-hidden">概览</div>
             <div class="mac-sidebar-item active" data-section="dashboard" onclick="switchSection('dashboard')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -378,23 +392,21 @@ async function pickFnosFolder() {
                 </svg>
                 更多
             </div>
-            <div class="mac-sidebar-item mobile-hidden" onclick="toggleTheme()" title="主题：跟随飞牛 / 深色 / 浅色主题，点击切换">
-                <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="5"/>
-                    <line x1="12" y1="1" x2="12" y2="3"/>
-                    <line x1="12" y1="21" x2="12" y2="23"/>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                    <line x1="1" y1="12" x2="3" y2="12"/>
-                    <line x1="21" y1="12" x2="23" y2="12"/>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                </svg>
-                <span id="themeLabel">跟随飞牛</span>
-            </div>
-            <div class="mac-sidebar-divider mobile-hidden"></div>
-            <div class="mac-sidebar-version mobile-hidden">
-                <a class="version-tag" href="https://www.infowe.site/projects/1" target="_blank" rel="noopener noreferrer" title="在 作者博客 上查看项目">v{{ version }}</a>
+            {% set gw_user = session.get('nickname') or session.get('username') or '管理员' %}
+            {% set gw_username = session.get('username') or '' %}
+            <!-- 侧栏底部：当前用户 / 角色 / 版本（桌面与平板显示，移动端隐藏） -->
+            <div class="gw-side-foot mobile-hidden">
+                <div class="gw-user">
+                    <div class="gw-avatar" aria-hidden="true">{{ gw_user[:1] }}</div>
+                    <div class="gw-user-meta">
+                        <b>{{ gw_user }}</b>
+                        <span>{% if session.get('fn_uid') %}UID {{ session.get('fn_uid') }}{% elif gw_username %}@{{ gw_username }}{% else %}已登录{% endif %}</span>
+                    </div>
+                </div>
+                <div class="gw-side-note">
+                    <span>{% if is_fn_admin %}飞牛 fnOS 管理员{% else %}应用管理员{% endif %}</span>
+                    <a class="version-tag" href="https://www.infowe.site/projects/1" target="_blank" rel="noopener noreferrer" title="在 作者博客 上查看项目">v{{ version }}</a>
+                </div>
             </div>
         </div>
 
@@ -495,6 +507,32 @@ async function pickFnosFolder() {
 
         <!-- 主内容区 -->
         <div class="mac-main">
+
+            <!-- 顶栏：sticky 标题 + 外观/刷新 -->
+            <header class="gw-topbar">
+                <div class="gw-topbar-title" id="gwTopbarTitle">信息面板</div>
+                <div class="gw-topbar-right">
+                    <button type="button" class="btn gw-top-btn" id="gwThemeBtn" onclick="toggleTheme()" title="切换外观主题" aria-label="外观">
+                        <svg class="gw-top-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                        </svg>
+                        <span class="gw-btn-text">外观</span>
+                    </button>
+                    <button type="button" class="btn gw-top-btn" id="gwRefreshBtn" onclick="refreshCurrentSection()" title="刷新当前页面" aria-label="刷新">
+                        <svg class="gw-top-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                            <path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/>
+                            <path d="M3 21v-5h5"/>
+                        </svg>
+                        <span class="gw-btn-text">刷新</span>
+                    </button>
+                </div>
+            </header>
 
             {% if is_fn_admin %}
             <!-- 访问配置：应用访问地址 + 内置反向代理 + 公网地址（仅飞牛管理员） -->
@@ -807,7 +845,7 @@ async function pickFnosFolder() {
                     }
                     /* 正文基准 14px，与侧边栏 Tab 文字（14px）保持一致，不再偏大 */
                     .doc { font-size:14px; }
-                    .doc h2 { font-size:16px; padding-bottom:8px; margin:32px 0 12px; border-bottom:1px solid var(--gw-border); }
+                    .doc h2 { font-size:20px; padding-bottom:8px; margin:32px 0 12px; border-bottom:1px solid var(--gw-border); }
                     .doc h3 { font-size:15px; margin:20px 0 6px; color:var(--gw-text-primary); }
                     .doc h4 { font-size:14px; margin:16px 0 4px; color:var(--gw-text-primary); }
                     .doc p { margin:10px 0; color:var(--gw-text-secondary); line-height:1.85; }
@@ -1189,7 +1227,7 @@ async function pickFnosFolder() {
     <button class="doc-lightbox-zoom" id="zoomInBtn" onclick="event.stopPropagation(); zoomLightbox(1.25);" title="放大">+</button>
     <button class="doc-lightbox-zoom doc-lightbox-zoom-out" id="zoomOutBtn" onclick="event.stopPropagation(); zoomLightbox(0.8);" title="缩小">−</button>
     <button class="doc-lightbox-zoom doc-lightbox-reset" id="zoomResetBtn" onclick="event.stopPropagation(); resetLightbox();" title="恢复原始大小">⟲</button>
-    <img id="docLightboxImg" src="" alt="预览大图">
+    <img id="docLightboxImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="预览大图">
 </div>
 
 <script src="{{ url_for('static', filename='js/gateway-admin.js', v=VERSION) }}"></script>
@@ -1202,9 +1240,49 @@ async function pickFnosFolder() {
 <script src="{{ url_for('static', filename='js/gateway-select.js', v=VERSION) }}"></script>
 <script>
 // ============================================================
-// 侧边栏切换
+// 侧边栏切换 / 顶栏
 // ============================================================
+const GW_SECTION_TITLES = {
+    dashboard: '信息面板',
+    links: '收集链接',
+    records: '文件记录',
+    users: '用户管理',
+    settings: '收集设置',
+    access: '访问配置',
+    logs: '实时日志',
+    files: '查看文件',
+    appinfo: '应用信息',
+    manual: '使用说明',
+    feedback: '反馈建议'
+};
+let currentSection = 'dashboard';
+
+function updateTopbarTitle(name) {
+    var title = GW_SECTION_TITLES[name] || '';
+    var el = document.getElementById('gwTopbarTitle');
+    if (el) el.textContent = title;
+    document.title = title ? title + ' - 文件收集器' : '文件收集器';
+}
+
+// 顶栏「刷新」：重放当前分区的初始化逻辑（各模块 init 再次进入会 reload；访问配置再次进入即刷新状态）
+function refreshCurrentSection() {
+    var btn = document.getElementById('gwRefreshBtn');
+    if (btn) {
+        btn.classList.remove('is-spinning');
+        void btn.offsetWidth;
+        btn.classList.add('is-spinning');
+        setTimeout(function () { btn.classList.remove('is-spinning'); }, 600);
+    }
+    switchSection(currentSection || 'dashboard');
+}
+
 function switchSection(name) {
+    currentSection = name;
+    updateTopbarTitle(name);
+    // 切换分区（含顶栏刷新）时回到内容顶部；manual 目录锚点滚动不经过此函数，互不影响
+    const mainEl = document.querySelector('.mac-main');
+    if (mainEl) mainEl.scrollTop = 0;
+
     document.querySelectorAll('.mac-section').forEach(s => s.classList.remove('active'));
     const section = document.getElementById('section-' + name);
     if (section) section.classList.add('active');
@@ -1354,6 +1432,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rpLoadStatus();
     }
     updateThemeIcon(document.documentElement.getAttribute('data-theme') || 'light');
+    updateTopbarTitle(currentSection);
 
     // 初始化当前激活的集成管理面板 Tab（默认「信息面板」）
     if (window.GW && GW.ensureSection) GW.ensureSection('dashboard');

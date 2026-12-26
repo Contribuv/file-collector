@@ -1,0 +1,1690 @@
+/* ============================================================
+   Gateway 管理面板 · 飞牛官方应用皮肤（参考 fnOS 抽奖活动总后台）
+   本文件在 gateway-admin.css 之后加载，只做「追加/覆盖」：
+   设计令牌 → 桌面外壳（透明侧栏 + 圆角主面板 + sticky 顶栏）→
+   通用组件皮肤（按钮/输入/卡片/统计卡/表格/弹窗/吐司）→
+   响应式（≤900 侧栏收窄 / ≤640 保留底部液态玻璃 Tab）
+   不覆盖 --gw-liquid-*（移动端液态玻璃继续沿用原值）。
+   ============================================================ */
+
+/* ---------- 1. 设计令牌：浅色（飞牛官方应用默认配色） ---------- */
+:root {
+    color-scheme: light;
+
+    /* 品牌色：主按钮 / 勾选 / 开关 / 焦点 */
+    --gw-brand: #0066ff;
+    --gw-brand-hover: #005eeb;
+    --gw-brand-active: #0043b8;
+
+    /* 中性层级 */
+    --gw-bg: #f2f3f4;
+    --gw-window-bg: #ffffff;
+    --gw-sidebar-bg: transparent;
+    --gw-card-bg: #ffffff;
+    --gw-card-2: #f7f7f8;
+    --gw-text-primary: #0e0e0f;
+    --gw-text-secondary: rgba(14, 14, 15, .78);
+    --gw-text-tertiary: rgba(14, 14, 15, .62);
+    --gw-border: rgba(14, 14, 15, .12);
+    --gw-border-light: rgba(14, 14, 15, .08);
+    --gw-line-strong: rgba(14, 14, 15, .24);
+    --gw-fill-0: rgba(14, 14, 15, .04);
+    --gw-fill-hover: rgba(14, 14, 15, .08);
+    --gw-fill-active: rgba(14, 14, 15, .12);
+    --gw-table-hover: rgba(14, 14, 15, .06);
+    --gw-placeholder: rgba(14, 14, 15, .35);
+    --gw-focus-halo: rgba(0, 102, 255, .20);
+    --gw-accent: #0066ff;
+    --gw-accent-hover: #005eeb;
+    --gw-accent-bg: rgba(0, 102, 255, .10);
+
+    /* 语义色 */
+    --gw-danger: #e60023;
+    --gw-danger-hover: #c50a2c;
+    --gw-danger-bg: rgba(230, 0, 35, .08);
+    --gw-success: #009e61;
+    --gw-success-bg: rgba(0, 158, 97, .10);
+    --gw-warning: #b85900;
+    --gw-warning-bg: rgba(224, 108, 0, .10);
+    --gw-violet: #0066ff;
+    --gw-violet-bg: rgba(0, 102, 255, .10);
+
+    /* 表单控件：保持 16% 描边供勾选框/开关轨道等复用；输入框自身以软底为主 */
+    --gw-input-bg: rgba(14, 14, 15, .04);
+    --gw-input-border: rgba(14, 14, 15, .16);
+    --gw-input-disabled-bg: rgba(14, 14, 15, .03);
+
+    /* 圆角 / 阴影 / 遮罩 */
+    --gw-radius-sm: 6px;
+    --gw-radius-md: 12px;
+    --gw-shadow: none;
+    --gw-shadow-lg: 0 12px 32px rgba(14, 14, 15, .16);
+    --gw-modal-scrim: rgba(14, 14, 15, .28);
+    --gw-scrim-bg: rgba(14, 14, 15, .28);
+    --gw-status-bar-bg: #f7f7f8;
+    --gw-scrollbar: rgba(14, 14, 15, .18);
+
+    /* 日志框：浅灰底 + 中性字，级别用语义色 */
+    --gw-log-bg: #f7f7f8;
+    --gw-log-text: #0e0e0f;
+    --gw-log-info: #0066ff;
+    --gw-log-error: #c50a2c;
+    --gw-log-success: #009e61;
+    --gw-log-warn: #b85900;
+    --gw-log-debug: rgba(14, 14, 15, .5);
+
+    /* 浮层几何：主内容起点 = 侧栏宽（桌面 228px） */
+    --gw-content-left: 228px;
+    --gw-content-bottom: 0px;
+
+    /* 侧栏专属令牌（透明侧栏 + 选中切入内容面） */
+    --gw-side-ink: rgba(14, 14, 15, .78);
+    --gw-side-strong: #0e0e0f;
+    --gw-side-muted: rgba(14, 14, 15, .5);
+    --gw-side-line: rgba(14, 14, 15, .12);
+    --gw-side-hover: rgba(14, 14, 15, .06);
+    --gw-side-active: #ffffff;
+    --gw-side-active-ink: #0066ff;
+    --gw-side-avatar: rgba(14, 14, 15, .06);
+    --gw-side-avatar-ink: rgba(14, 14, 15, .75);
+}
+
+/* ---------- 1.1 设计令牌：深色 ---------- */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --gw-brand-hover: #0054db;
+    --gw-brand-active: #0043b8;
+
+    --gw-bg: #0c0c0d;
+    --gw-window-bg: #1f2021;
+    --gw-sidebar-bg: transparent;
+    --gw-card-bg: #1f2021;
+    --gw-card-2: #262728;
+    --gw-text-primary: #ffffff;
+    --gw-text-secondary: rgba(242, 243, 244, .8);
+    --gw-text-tertiary: rgba(242, 243, 244, .64);
+    --gw-border: rgba(255, 255, 255, .12);
+    --gw-border-light: rgba(255, 255, 255, .08);
+    --gw-line-strong: rgba(255, 255, 255, .24);
+    --gw-fill-0: rgba(255, 255, 255, .06);
+    --gw-fill-hover: rgba(255, 255, 255, .12);
+    --gw-fill-active: rgba(255, 255, 255, .16);
+    --gw-table-hover: rgba(255, 255, 255, .06);
+    --gw-placeholder: rgba(242, 243, 244, .38);
+    --gw-focus-halo: rgba(0, 102, 255, .35);
+    --gw-accent: #6aa7ff;
+    --gw-accent-hover: #8bb9ff;
+    --gw-accent-bg: rgba(0, 102, 255, .18);
+
+    --gw-danger: #ff5c70;
+    --gw-danger-hover: #ff7d8c;
+    --gw-danger-bg: rgba(230, 0, 35, .16);
+    --gw-success: #2fc98f;
+    --gw-success-bg: rgba(0, 158, 97, .18);
+    --gw-warning: #ffb340;
+    --gw-warning-bg: rgba(255, 161, 0, .16);
+    --gw-violet: #6aa7ff;
+    --gw-violet-bg: rgba(0, 102, 255, .18);
+
+    --gw-input-bg: rgba(255, 255, 255, .06);
+    --gw-input-border: rgba(255, 255, 255, .16);
+    --gw-input-disabled-bg: rgba(255, 255, 255, .035);
+
+    --gw-shadow: none;
+    --gw-shadow-lg: 0 12px 32px rgba(0, 0, 0, .56);
+    --gw-modal-scrim: rgba(0, 0, 0, .46);
+    --gw-scrim-bg: rgba(0, 0, 0, .46);
+    --gw-status-bar-bg: #262728;
+    --gw-scrollbar: rgba(255, 255, 255, .18);
+
+    --gw-log-bg: #262728;
+    --gw-log-text: #f2f3f4;
+    --gw-log-info: #6aa7ff;
+    --gw-log-error: #ff7d8c;
+    --gw-log-success: #2fc98f;
+    --gw-log-warn: #ffb340;
+    --gw-log-debug: rgba(242, 243, 244, .5);
+
+    --gw-side-ink: rgba(242, 243, 244, .8);
+    --gw-side-strong: #ffffff;
+    --gw-side-muted: rgba(242, 243, 244, .6);
+    --gw-side-line: rgba(255, 255, 255, .12);
+    --gw-side-hover: rgba(255, 255, 255, .08);
+    --gw-side-active: #1f2021;
+    --gw-side-active-ink: #4d9bff;
+    --gw-side-avatar: rgba(255, 255, 255, .10);
+    --gw-side-avatar-ink: rgba(242, 243, 244, .85);
+}
+
+/* ---------- 2. 基础 ---------- */
+::selection {
+    background: rgba(0, 102, 255, .22);
+}
+
+/* ---------- 3. 桌面外壳：透明侧栏 + 右侧圆角内容面 ---------- */
+.mac-sidebar {
+    width: 228px;
+    flex: 0 0 228px;
+    padding: 8px;
+    gap: 1px;
+    background: transparent;
+    color: var(--gw-side-ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* 侧栏品牌块（按钮：点击回到信息面板） */
+.gw-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 10px 8px 6px;
+    margin-bottom: 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--gw-side-strong);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.gw-brand:hover {
+    background: var(--gw-side-hover);
+}
+
+.gw-brand:focus-visible {
+    outline: 2px solid var(--gw-accent);
+    outline-offset: 2px;
+}
+
+.gw-brand-text {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.gw-brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--gw-side-strong);
+    white-space: nowrap;
+}
+
+.gw-brand-sub {
+    margin-top: 0;
+    padding: 1px 0 1px 9px;
+    border-left: 1px solid var(--gw-side-line);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--gw-side-muted);
+    white-space: nowrap;
+}
+
+/* 分组标题 */
+.mac-side-group-title {
+    margin: 0;
+    padding: 10px 10px 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .3px;
+    color: var(--gw-side-muted);
+}
+
+/* 导航项 */
+.mac-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: auto;
+    min-height: 36px;
+    padding: 8px;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--gw-side-ink);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.mac-sidebar-item:hover {
+    background: var(--gw-side-hover);
+    color: var(--gw-side-strong);
+}
+
+.mac-sidebar-item:active {
+    background: var(--gw-side-active);
+    color: var(--gw-side-active-ink);
+}
+
+.mac-sidebar-item.active {
+    background: var(--gw-side-active);
+    color: var(--gw-side-active-ink);
+    font-weight: 500;
+}
+
+.mac-sidebar-item svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    opacity: .8;
+    transition: opacity .15s ease;
+}
+
+.mac-sidebar-item:hover svg,
+.mac-sidebar-item.active svg {
+    opacity: 1;
+}
+
+.mac-sidebar-divider,
+.mac-sidebar-version {
+    display: none;
+}
+
+/* 「更多」仅在移动端底部 Tab 显示；桌面侧栏隐藏 */
+.more-tab {
+    display: none;
+}
+
+/* 侧栏底部：用户卡 + 角色 + 版本 */
+.gw-side-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 8px 4px;
+    border-top: 1px solid var(--gw-side-line);
+}
+
+.gw-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.gw-avatar {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: var(--gw-side-avatar);
+    color: var(--gw-side-avatar-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.gw-user-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.gw-user-meta b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gw-side-strong);
+}
+
+.gw-user-meta span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--gw-side-muted);
+}
+
+.gw-side-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--gw-side-muted);
+}
+
+.gw-side-foot .version-tag {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--gw-side-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.gw-side-foot .version-tag:hover {
+    background: transparent;
+    color: var(--gw-side-active-ink);
+    text-decoration: underline;
+}
+
+/* 主面板：工作区灰底上的 12px 圆角内容面，外边距 8px */
+.mac-main {
+    margin: 8px 8px 8px 0;
+    padding: 0;
+    background: var(--gw-card-bg);
+    border: 0;
+    border-radius: 12px;
+    box-shadow: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* 顶栏：sticky 56px，标题 + 外观/刷新 */
+.gw-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 56px;
+    padding: 0 20px;
+    background: var(--gw-card-bg);
+    border-bottom: 1px solid var(--gw-border-light);
+    border-radius: 12px 12px 0 0;
+}
+
+.gw-topbar-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gw-text-primary);
+    letter-spacing: 0;
+}
+
+.gw-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+.btn.gw-top-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--gw-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    box-shadow: none;
+}
+
+.btn.gw-top-btn:hover {
+    background: var(--gw-fill-0);
+    color: var(--gw-text-primary);
+}
+
+.btn.gw-top-btn:not(:disabled):active {
+    background: var(--gw-fill-active);
+    transform: none;
+}
+
+.btn.gw-top-btn:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 2px var(--gw-focus-halo);
+    color: var(--gw-accent);
+}
+
+.gw-top-ico {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+}
+
+@keyframes gw-top-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.btn.gw-top-btn.is-spinning .gw-top-ico {
+    animation: gw-top-spin .6s cubic-bezier(.34, .8, .36, 1);
+}
+
+/* 内容区：居中 1340px，菜单页大标题由顶栏承担 */
+.mac-section {
+    width: 100%;
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+}
+
+/* 仅隐藏各 section 顶层的旧 h2；manual 内的嵌标题不动 */
+.mac-section > h2 {
+    display: none;
+}
+
+/* ---------- 4. 通用组件皮肤 ---------- */
+
+/* ---- 4.1 按钮：软底填充、无边框、8px 圆角 ---- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: auto;
+    min-height: 36px;
+    padding: 7px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--gw-fill-0);
+    color: var(--gw-text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    font-family: inherit;
+    box-shadow: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
+}
+
+.btn:hover {
+    background: var(--gw-fill-hover);
+    color: var(--gw-text-primary);
+}
+
+.btn:not(:disabled):active {
+    background: var(--gw-fill-active);
+    transform: none;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--gw-accent);
+    outline-offset: 2px;
+}
+
+.btn-primary {
+    background: var(--gw-brand);
+    border-color: var(--gw-brand);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: var(--gw-brand-hover);
+    border-color: var(--gw-brand-hover);
+    color: #ffffff;
+}
+
+.btn-primary:not(:disabled):active {
+    background: var(--gw-brand-active);
+    border-color: var(--gw-brand-active);
+}
+
+.btn-default {
+    background: var(--gw-fill-0);
+    border-color: transparent;
+    color: var(--gw-text-secondary);
+}
+
+.btn-default:hover {
+    background: var(--gw-fill-hover);
+    border-color: transparent;
+    color: var(--gw-text-primary);
+}
+
+.btn-danger {
+    background: transparent;
+    border-color: var(--gw-danger);
+    color: var(--gw-danger);
+}
+
+.btn-danger:hover {
+    background: var(--gw-danger-bg);
+    border-color: var(--gw-danger);
+    color: var(--gw-danger);
+}
+
+.btn-sm {
+    height: auto;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.btn .btn-ico {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+}
+
+/* ---- 4.2 输入框 / 自绘下拉 / 标签提示 ---- */
+.form-input,
+.form-select,
+.gwa-select-trigger {
+    height: 38px;
+    min-height: 38px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background-color: var(--gw-input-bg);
+    color: var(--gw-text-primary);
+    font-size: 14px;
+    box-shadow: none;
+    outline: none;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.form-input {
+    padding: 0 12px;
+}
+
+.form-select {
+    padding: 0 34px 0 12px;
+}
+
+.gwa-select-trigger {
+    padding: 0 34px 0 12px;
+}
+
+textarea.form-input {
+    height: auto;
+    min-height: 76px;
+    padding: 10px 12px;
+    line-height: 1.6;
+}
+
+.form-input::placeholder {
+    color: var(--gw-placeholder);
+}
+
+.form-input:not(:disabled):hover,
+.form-select:not(:disabled):hover,
+.gwa-select-trigger:hover {
+    background-color: var(--gw-fill-hover);
+}
+
+.gwa-select-wrap:not(.disabled):not(.open) .gwa-select-trigger:hover {
+    background-color: var(--gw-fill-hover);
+    border-color: transparent;
+}
+
+.form-input:focus,
+.form-select:focus,
+.gwa-select-trigger:focus,
+.gwa-select-wrap.open .gwa-select-trigger {
+    background-color: var(--gw-card-bg);
+    border-color: var(--gw-accent);
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--gw-focus-halo);
+}
+
+.form-input:disabled,
+.form-select:disabled,
+.gwa-select-trigger:disabled,
+.gwa-select-wrap.disabled .gwa-select-trigger {
+    background-color: var(--gw-input-disabled-bg);
+    color: var(--gw-text-tertiary);
+    border-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.gwa-label,
+.form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gw-text-secondary);
+}
+
+.gwa-hint,
+.form-hint {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--gw-text-tertiary);
+}
+
+/* 文件选择器：与输入框同款软底，去掉原生控件的方框感 */
+.gwa-file-picker {
+    min-height: 38px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--gw-input-bg);
+}
+
+.gwa-file-picker:hover {
+    background: var(--gw-fill-hover);
+    border-color: transparent;
+}
+
+.gwa-file-picker:focus-within {
+    background: var(--gw-card-bg);
+    border-color: var(--gw-accent);
+    box-shadow: 0 0 0 2px var(--gw-focus-halo);
+}
+
+.gwa-file-btn {
+    padding: 0 12px;
+    border-right: 1px solid var(--gw-border-light);
+    background: transparent;
+    color: var(--gw-text-primary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.gwa-file-picker:hover .gwa-file-btn {
+    color: var(--gw-accent);
+}
+
+.gwa-file-name {
+    font-size: 13px;
+    color: var(--gw-text-tertiary);
+}
+
+/* 自绘下拉菜单 */
+.gwa-select-menu {
+    padding: 4px;
+    background: var(--gw-card-bg);
+    border: 1px solid var(--gw-border);
+    border-radius: 8px;
+    box-shadow: var(--gw-shadow-lg);
+}
+
+.gwa-select-option {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--gw-text-secondary);
+}
+
+.gwa-select-option:hover,
+.gwa-select-option.focused {
+    background: var(--gw-fill-0);
+    color: var(--gw-text-primary);
+}
+
+.gwa-select-option.selected {
+    color: var(--gw-accent);
+    font-weight: 600;
+}
+
+.gwa-select-option.selected:hover {
+    background: var(--gw-accent-bg);
+}
+
+/* 勾选框：保留 16% 边框，选中填充品牌色（保留勾选图） */
+input[type="checkbox"].gwa-sel-row,
+input[type="checkbox"].gwa-sel-all {
+    border: 1.5px solid var(--gw-input-border);
+    background-color: var(--gw-fill-0);
+}
+
+input[type="checkbox"].gwa-sel-row:hover,
+input[type="checkbox"].gwa-sel-all:hover {
+    border-color: var(--gw-brand);
+}
+
+input[type="checkbox"].gwa-sel-row:checked,
+input[type="checkbox"].gwa-sel-all:checked {
+    border-color: var(--gw-brand);
+    background-color: var(--gw-brand);
+}
+
+/* 开关 */
+.gwa-switch-track {
+    background: var(--gw-line-strong);
+}
+
+.gwa-switch input:checked + .gwa-switch-track {
+    background: var(--gw-brand);
+}
+
+/* ---- 4.3 卡片 / 提示 / 分组 ---- */
+.gateway-card,
+.gwa-card {
+    background: var(--gw-card-bg);
+    border: 1px solid var(--gw-border);
+    border-radius: var(--gw-radius-md);
+    box-shadow: none;
+}
+
+.mac-main .gateway-card,
+.mac-main .gwa-card {
+    background: var(--gw-card-bg);
+    border-color: var(--gw-border);
+    box-shadow: none;
+}
+
+.mac-section .gwa-card {
+    background: var(--gw-card-bg);
+    border: 1px solid var(--gw-border);
+    box-shadow: none;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .gwa-card {
+        background: var(--gw-card-bg);
+    }
+}
+
+.gwa-card-title {
+    margin-bottom: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gw-text-primary);
+}
+
+.gwa-card-title--ico {
+    gap: 7px;
+}
+
+.gwa-card-title--ico svg {
+    width: 15px;
+    height: 15px;
+    color: var(--gw-accent);
+}
+
+.gwa-subtitle {
+    padding-top: 14px;
+    margin: 18px 0 10px;
+    border-top: 1px solid var(--gw-border-light);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gw-text-secondary);
+}
+
+.info-box {
+    padding: 12px 14px;
+    background: var(--gw-fill-0);
+    border: 1px solid var(--gw-border);
+    border-radius: 8px;
+}
+
+.info-box ul {
+    color: var(--gw-text-secondary);
+}
+
+.gwa-note {
+    border: 1px solid var(--gw-border-light);
+    border-radius: 8px;
+}
+
+/* 使用说明目录：参考风格的软底卡片，替换旧版 4px 粗黑竖条 */
+#section-manual .doc-toc {
+    border: 1px solid var(--gw-border);
+    border-left: 1px solid var(--gw-border);
+    border-radius: 12px;
+    background: var(--gw-fill-0);
+}
+
+.gwa-tag-locked {
+    background: var(--gw-danger);
+    color: #ffffff;
+}
+
+/* ---- 4.4 统计卡（信息面板）：标签在上、数值在下、图标右上角 ---- */
+.gwa-stats {
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.mac-main .gwa-stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-width: 0;
+    padding: 16px 16px 14px;
+    background: var(--gw-card-bg);
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.mac-main .gwa-stat .gwa-stat-ico {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 0;
+    background: transparent;
+    color: var(--gw-placeholder);
+}
+
+.mac-main .gwa-stat .gwa-stat-ico svg {
+    width: 20px;
+    height: 20px;
+}
+
+.mac-main .gwa-stat .gwa-stat-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mac-main .gwa-stat .gwa-stat-label {
+    order: -1;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gw-text-tertiary);
+    white-space: normal;
+}
+
+.mac-main .gwa-stat .gwa-stat-value {
+    margin-top: 2px;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -.3px;
+    font-variant-numeric: tabular-nums;
+    color: var(--gw-text-primary);
+}
+
+.mac-main .gwa-stat .gwa-stat-value.gwa-accent {
+    color: var(--gw-accent);
+}
+
+/* 快捷操作格 */
+.gwa-quick-grid {
+    gap: 10px;
+}
+
+.gwa-quick {
+    gap: 8px;
+    padding: 14px 4px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--gw-fill-0);
+    font-size: 12.5px;
+    color: var(--gw-text-secondary);
+}
+
+@media (hover: hover) {
+    .gwa-quick:hover {
+        background: var(--gw-card-bg);
+        border-color: var(--gw-border);
+        color: var(--gw-text-primary);
+    }
+}
+
+.gwa-quick-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+}
+
+/* ---- 4.5 徽章 ---- */
+.gwa-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: auto;
+    min-height: 20px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    background: var(--gw-fill-0);
+    color: var(--gw-text-tertiary);
+    white-space: nowrap;
+}
+
+.gwa-badge-ok {
+    background: var(--gw-success-bg);
+    color: var(--gw-success);
+}
+
+.gwa-badge-warn {
+    background: var(--gw-warning-bg);
+    color: var(--gw-warning);
+}
+
+.gwa-badge-danger {
+    background: var(--gw-danger-bg);
+    color: var(--gw-danger);
+}
+
+.gwa-badge-accent {
+    background: var(--gw-accent-bg);
+    color: var(--gw-accent);
+}
+
+/* ---- 4.6 键值行 / 空态 / 加载 ---- */
+.gwa-kv {
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 13.5px;
+}
+
+.gwa-kv .k {
+    width: 92px;
+    color: var(--gw-text-tertiary);
+}
+
+.gwa-kv .v {
+    color: var(--gw-text-primary);
+}
+
+.gwa-empty,
+.gwa-loading {
+    color: var(--gw-text-tertiary);
+}
+
+.gwa-spinner {
+    border-color: var(--gw-border);
+    border-top-color: var(--gw-accent);
+}
+
+.gwa-perpage-input {
+    border-radius: 6px;
+}
+
+/* ---- 4.7 弹窗 / 浮窗 / 遮罩 / 吐司 ---- */
+.gwa-overlay {
+    background: var(--gw-modal-scrim);
+    backdrop-filter: blur(9px) saturate(1.1);
+    -webkit-backdrop-filter: blur(9px) saturate(1.1);
+}
+
+.gwa-modal {
+    background: var(--gw-card-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    box-shadow: var(--gw-shadow-lg);
+    max-height: 86dvh;
+}
+
+.gwa-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid var(--gw-border-light);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.gwa-modal-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gw-text-primary);
+}
+
+.gwa-modal-body {
+    padding: 16px 20px 12px;
+}
+
+.gwa-modal-foot {
+    gap: 8px;
+    padding: 12px 20px 16px;
+    border-top: 0;
+    background: transparent;
+    border-radius: 0 0 12px 12px;
+}
+
+.gwa-modal-foot .btn {
+    min-width: 76px;
+}
+
+.gwa-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--gw-text-tertiary);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.gwa-modal-close:hover {
+    background: var(--gw-fill-0);
+    color: var(--gw-text-primary);
+}
+
+.gwa-modal-close:focus-visible {
+    outline: 2px solid var(--gw-accent);
+    outline-offset: 2px;
+}
+
+.gwa-popover {
+    background: var(--gw-card-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--gw-border);
+    border-radius: 8px;
+    box-shadow: var(--gw-shadow-lg);
+}
+
+.gwa-toast {
+    padding: 9px 16px;
+    background: #1f2021;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.gwa-toast.gwa-toast-error {
+    background: #1f2021;
+    color: #ffffff;
+    border-color: var(--gw-danger);
+}
+
+.gwa-toast.gwa-toast-success {
+    background: #1f2021;
+    color: #ffffff;
+    border-color: var(--gw-success);
+}
+
+.gwa-toast.gwa-toast-warn {
+    background: #1f2021;
+    color: #ffffff;
+    border-color: var(--gw-warning);
+}
+
+/* ---- 4.8 日志框 / 访问配置地址框 ---- */
+.log-box {
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    background: var(--gw-log-bg);
+    color: var(--gw-log-text);
+}
+
+#section-access .url-box {
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--gw-fill-0);
+}
+
+#section-access .url-box .copy-btn {
+    padding: 3px 9px;
+    border: 1px solid var(--gw-border);
+    border-radius: 6px;
+    background: var(--gw-card-bg);
+    color: var(--gw-text-secondary);
+    font-size: 12px;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+#section-access .url-box .copy-btn:hover {
+    background: var(--gw-fill-0);
+    border-color: var(--gw-border);
+    color: var(--gw-text-primary);
+}
+
+/* 目录条（文件记录）：软底分组条 */
+.gwa-dirbar {
+    background: var(--gw-fill-0);
+    border: 1px solid var(--gw-border-light);
+    border-radius: 8px;
+}
+
+@media (min-width: 901px) {
+    .gwa-dirbar {
+        margin: 0 0 12px;
+        padding: 4px 8px;
+        min-height: 36px;
+    }
+
+    .gwa-back {
+        width: 28px;
+        height: 28px;
+        border-color: transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--gw-text-secondary);
+    }
+
+    .gwa-back:hover {
+        background: var(--gw-fill-0);
+        border-color: transparent;
+        color: var(--gw-accent);
+    }
+
+    .gwa-crumb.is-current {
+        color: var(--gw-text-primary);
+        font-weight: 600;
+    }
+}
+
+/* ---------- 5. 桌面表格皮肤（仅 >900，避免覆盖 ≤900 的表格转卡片） ---------- */
+@media (min-width: 901px) {
+    .mac-main .gwa-table-wrap {
+        border: 1px solid var(--gw-border);
+        border-radius: 12px;
+        background: var(--gw-card-bg);
+    }
+
+    .mac-main table.gwa-table {
+        font-size: 13.5px;
+    }
+
+    .mac-main .gwa-table th {
+        padding: 11px 12px;
+        background: transparent;
+        border-bottom: 1px solid var(--gw-border);
+        color: var(--gw-text-tertiary);
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .mac-main .gwa-table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--gw-border-light);
+        color: var(--gw-text-secondary);
+        font-size: 13.5px;
+        vertical-align: middle;
+    }
+
+    .mac-main .gwa-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* 行悬停：中性浅灰，替代 gateway.css 的主色浅底（同权重后加载覆盖） */
+    .mac-main .gwa-table tbody tr:hover {
+        background: var(--gw-table-hover);
+    }
+
+    .mac-main .gwa-table .gwa-folder-row td {
+        background: transparent;
+    }
+
+    .mac-main .gwa-table .gwa-folder-row:hover td,
+    .mac-main .gwa-table .gwa-folder-row:focus-visible td {
+        background: var(--gw-table-hover);
+    }
+
+    .mac-main .gwa-table .gwa-file-open {
+        color: var(--gw-text-primary);
+        font-weight: 500;
+    }
+
+    .mac-main .gwa-table .gwa-file-open:hover,
+    .mac-main .gwa-table .gwa-file-open:focus-visible {
+        color: var(--gw-accent);
+    }
+
+    /* 工具栏/分页保持紧凑桌面高度（抵消全局 .btn 的 36px） */
+    .gwa-toolbar .btn {
+        height: 32px;
+        min-height: 32px;
+        padding: 0 14px;
+        font-size: 13px;
+    }
+
+    .gwa-toolbar .gwa-select-trigger,
+    .gwa-toolbar .gwa-select-wrap .gwa-select-trigger,
+    .gwa-toolbar .gwa-filter,
+    .gwa-toolbar .form-input {
+        height: 32px;
+        min-height: 32px;
+        font-size: 13px;
+    }
+
+    .gwa-pager .btn {
+        height: 30px;
+        min-height: 30px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+}
+
+/* ---------- 6. 平板 / 窄窗口（641–900px）：侧栏收窄、内容仍居中 ---------- */
+@media (max-width: 900px) and (min-width: 641px) {
+    :root {
+        --gw-content-left: 196px;
+    }
+
+    .mac-sidebar {
+        width: 196px;
+        flex-basis: 196px;
+        padding: 8px 6px;
+    }
+
+    .gw-brand {
+        padding: 10px 6px 6px;
+    }
+
+    .gw-brand-sub {
+        font-size: 11px;
+    }
+
+    .mac-sidebar-item {
+        gap: 8px;
+        padding: 8px;
+        font-size: 13.5px;
+    }
+
+    .gw-side-foot {
+        padding: 12px 6px 4px;
+    }
+
+    .gw-topbar {
+        padding: 0 16px;
+    }
+
+    .mac-section {
+        padding: 16px 16px 32px;
+    }
+}
+
+/* ---------- 7. 移动端（≤640px）：保留底部液态玻璃 Tab，重写桌面外壳 ---------- */
+@media (max-width: 640px) {
+    :root {
+        --gw-content-left: 0px;
+        /* 主内容区下缘 = 底部 Tab 栏上缘（64px Tab + 12px 呼吸，含安全区） */
+        --gw-content-bottom: calc(64px + env(safe-area-inset-bottom));
+    }
+
+    /* ---- 底部固定 Tab 栏：iOS 液态玻璃（沿用原 --gw-liquid-* 值） ---- */
+    .mac-sidebar {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        width: 100%;
+        flex: 0 0 auto;
+        height: auto;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: space-around;
+        gap: 0;
+        padding: 0 0 env(safe-area-inset-bottom);
+        overflow: hidden;
+        background: var(--gw-liquid-bg);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border-top: 1px solid var(--gw-liquid-edge);
+        box-shadow:
+            0 -6px 24px rgba(0, 0, 0, .06),
+            inset 0 1px 0 var(--gw-liquid-hi);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    :root[data-theme="dark"] .mac-sidebar {
+        backdrop-filter: blur(24px) saturate(150%);
+        -webkit-backdrop-filter: blur(24px) saturate(150%);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, .30);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .mac-sidebar {
+            background: var(--gw-card-bg);
+        }
+    }
+
+    /* 品牌块 + 用户卡在移动底栏隐藏 */
+    .mac-sidebar .gw-brand,
+    .mac-sidebar .gw-side-foot {
+        display: none;
+    }
+
+    .mac-sidebar-item {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+        height: auto;
+        min-height: 52px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        padding: 0;
+        margin: 6px;
+        border-radius: 12px;
+        background: transparent;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--gw-text-secondary);
+        transition: color .18s ease, transform .18s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mac-sidebar-item:hover {
+        background: transparent;
+        color: var(--gw-text-secondary);
+    }
+
+    .mac-sidebar-item:active {
+        background: transparent;
+        transform: scale(.95);
+    }
+
+    .mac-sidebar-item svg {
+        width: 20px;
+        height: 20px;
+        opacity: 1;
+    }
+
+    .mac-sidebar-item:hover svg,
+    .mac-sidebar-item.active svg {
+        opacity: 1;
+    }
+
+    /* 选中：液态玻璃胶囊底 + 主色 */
+    .mac-sidebar-item.active,
+    :root[data-theme="dark"] .mac-sidebar-item.active {
+        background: var(--gw-liquid-pill);
+        color: var(--gw-accent);
+        box-shadow: inset 0 1px 0 var(--gw-liquid-hi), 0 4px 14px rgba(0, 0, 0, .10);
+    }
+
+    .mac-sidebar-item.mobile-hidden {
+        display: none;
+    }
+
+    .more-tab {
+        display: flex;
+    }
+
+    /* ---- 主滚动区：透明底 + 底部 Tab 预留 ---- */
+    .mac-main {
+        margin: 0;
+        padding: 0 10px calc(88px + env(safe-area-inset-bottom));
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* 顶栏全宽贴顶：36px 图标化按钮 */
+    .gw-topbar {
+        height: 52px;
+        margin: 0 -10px 8px;
+        padding: 0 12px 0 14px;
+        border-radius: 0;
+        background: var(--gw-card-bg);
+        border-bottom: 1px solid var(--gw-border-light);
+    }
+
+    .gw-topbar-title {
+        font-size: 16px;
+    }
+
+    .gw-topbar-right {
+        gap: 6px;
+    }
+
+    .btn.gw-top-btn {
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        gap: 0;
+        border: 1px solid var(--gw-border);
+        border-radius: 8px;
+        background: var(--gw-card-bg);
+        color: var(--gw-text-secondary);
+    }
+
+    .btn.gw-top-btn:hover {
+        background: var(--gw-fill-0);
+        color: var(--gw-text-primary);
+    }
+
+    .btn.gw-top-btn .gw-btn-text {
+        display: none;
+    }
+
+    .gw-top-ico {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* 每个 section 独立圆角内容卡 */
+    .mac-section {
+        width: auto;
+        max-width: none;
+        margin: 0 0 8px;
+        padding: 8px;
+        background: var(--gw-card-bg);
+        border: 1px solid var(--gw-border-light);
+        border-radius: 12px;
+        box-shadow: none;
+    }
+
+    /* 保留原有「section 大卡内 gwa-card 融合（透明无边框）」的移动设计 */
+    .mac-section .gwa-card {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* ---- 统计卡 / 快捷格 ---- */
+    .gwa-stats {
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .mac-main .gwa-stat {
+        padding: 12px 12px 10px;
+        border-radius: 12px;
+    }
+
+    .mac-main .gwa-stat .gwa-stat-ico {
+        top: 12px;
+        right: 12px;
+        width: 18px;
+        height: 18px;
+    }
+
+    .mac-main .gwa-stat .gwa-stat-ico svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .mac-main .gwa-stat .gwa-stat-label {
+        font-size: 12px;
+    }
+
+    .mac-main .gwa-stat .gwa-stat-value {
+        font-size: 22px;
+    }
+
+    .gwa-quick-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .gwa-quick {
+        gap: 6px;
+        padding: 10px 4px 9px;
+        border-radius: 10px;
+        font-size: 11px;
+    }
+
+    .gwa-quick:hover {
+        background: var(--gw-accent-bg);
+        border-color: transparent;
+        color: var(--gw-text-primary);
+    }
+
+    .gwa-quick-ico {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+    }
+
+    .gwa-quick-ico svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* ---- 触控目标：按钮 / 输入 / 下拉 ---- */
+    .btn {
+        min-height: 40px;
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .btn-sm {
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    .gwa-toolbar .btn {
+        height: 36px;
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+
+    .gwa-toolbar .gwa-select-trigger,
+    .gwa-toolbar .gwa-select-wrap .gwa-select-trigger {
+        height: 36px;
+        min-height: 36px;
+        font-size: 13px;
+    }
+
+    .gwa-toolbar select.gwa-filter,
+    .gwa-toolbar .gwa-filter {
+        height: 36px;
+        min-height: 36px;
+        font-size: 13px;
+    }
+
+    /* 「创建收集」FAB：统一用固定品牌蓝，深色下白图标仍可读 */
+    #section-links .gwa-toolbar .btn-primary {
+        background: var(--gw-brand);
+    }
+
+    #section-links .gwa-toolbar .btn-primary:hover {
+        background: var(--gw-brand-hover);
+    }
+
+    .form-input,
+    .form-select {
+        height: 42px;
+        min-height: 42px;
+    }
+
+    .gwa-select-trigger {
+        height: 42px;
+        min-height: 42px;
+    }
+
+    textarea.form-input {
+        height: auto;
+        min-height: 76px;
+    }
+
+    .gwa-file-picker {
+        min-height: 42px;
+    }
+
+    .gwa-select-option {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .gwa-card .gwa-row .btn {
+        min-height: 40px;
+    }
+
+    /* 分页按钮保持原移动胶囊尺寸（抵消全局 .btn 的 40px 触控高度） */
+    .gwa-pager .btn {
+        min-width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0 14px;
+        border-radius: 18px;
+    }
+
+    /* ---- 列表 / 键值行 ---- */
+    .gwa-kv .k {
+        width: 84px;
+    }
+
+    /* ---- 弹窗 / 浮窗 / 吐司 ---- */
+    .gwa-overlay {
+        padding: 12px;
+    }
+
+    .gwa-modal {
+        border-radius: 12px;
+        /* 弹窗可用高度 = 视口 - 底部 Tab 预留 - 上下 12px 留白 */
+        max-height: calc(100dvh - var(--gw-content-bottom) - 24px);
+    }
+
+    .gwa-modal-head {
+        padding: 14px 16px 10px;
+        font-size: 16px;
+    }
+
+    .gwa-modal-body {
+        padding: 14px 16px 10px;
+    }
+
+    .gwa-modal-foot {
+        padding: 10px 16px 16px;
+    }
+
+    .gwa-modal-foot .btn {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+    }
+
+    .gwa-modal-close {
+        width: 36px;
+        height: 36px;
+        margin-right: -6px;
+        font-size: 24px;
+    }
+}

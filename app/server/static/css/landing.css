@@ -1054,3 +1054,16 @@ main { padding-top: var(--nav-h); }
   .btn, .dlcard, .fcard, .intro-card__link span { transition: none; }
   .dlcard:hover { transform: none; }
 }
+
+/* ---------------------------------------------------------------- 隐藏滚动条（保留滚动功能） */
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

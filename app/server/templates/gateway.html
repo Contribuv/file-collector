@@ -24,7 +24,7 @@
 </script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/gateway.css', v=VERSION, b='20261224v') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-admin.css', v=VERSION, b='20261224v') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-refresh.css', v=VERSION, b='20261226d') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gateway-refresh.css', v=VERSION, b='20261226e') }}">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo_192.png', v=VERSION) }}">
 </head>
 <body data-gateway-prefix="{{ gateway_prefix }}" data-upload-base="{{ upload_base }}" data-is-fn-admin="{{ '1' if is_fn_admin else '0' }}" data-csrf-token="{{ csrf_token }}" data-version="{{ version }}" data-platform="{{ platform_label }}" data-local-url="http://{{ local_ip }}:{{ local_port }}/" data-public-url="{{ public_url or '' }}">
@@ -271,13 +271,6 @@ async function pickFnosFolder() {
 
         <!-- 侧边栏 -->
         <div class="mac-sidebar">
-            <!-- 品牌块：点击回到信息面板 -->
-            <button type="button" class="gw-brand mobile-hidden" onclick="switchSection('dashboard')" title="回到信息面板">
-                <span class="gw-brand-text">
-                    <span class="gw-brand-name">文件收集器</span>
-                    <span class="gw-brand-sub">管理面板</span>
-                </span>
-            </button>
             <div class="mac-side-group-title mobile-hidden">概览</div>
             <div class="mac-sidebar-item active" data-section="dashboard" onclick="switchSection('dashboard')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

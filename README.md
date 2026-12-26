@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.12-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-2.7.13-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11-green" alt="python">
   <img src="https://img.shields.io/badge/flask-3.0.0-red" alt="flask">
   <img src="https://img.shields.io/badge/platform-fnOS_|_x86_|_ARM-orange" alt="platform">
@@ -325,14 +325,18 @@ GET /api/status
 
 ## 📋 更新日志
 
+### v2.7.13
+- **统一网关管理页细节调整**：移除侧栏顶部「文件收集器｜管理面板」品牌块，侧栏直接从导航开始，界面更简洁
+- **全站隐藏滚动条**：各页面滚动条不再显示（滚轮、触控与键盘滚动保持正常），界面更干净
+
+<details>
+<summary><b>📜 历史版本（v2.7.12 及更早，点击展开）</b></summary>
+
 ### v2.7.12
 - **统一网关管理页全新改版**：按飞牛官方应用风格重做管理面板——透明侧栏与分组导航、单行品牌块「文件收集器｜管理面板」、侧栏底部用户信息卡，顶栏新增页面标题、「外观」主题切换与刷新按钮
 - **全端响应式与深浅主题**：浅色 / 深色主题令牌统一覆盖按钮、输入框、卡片、表格、弹窗与提示；桌面端、平板与手机端（底部 Tab、弹窗高度、文件选择器触控高度）分别适配，无横向溢出
 - **细节优化**：使用说明目录改为软底卡片并调整标题层级，修复图片放大浮窗的占位图；工具栏搜索框、下拉框与按钮高度统一为 32px
 - **最低系统版本**：`manifest` 声明 `os_min_version = 1.1.3100`，满足统一网关要求
-
-<details>
-<summary><b>📜 历史版本（v2.7.11 及更早，点击展开）</b></summary>
 
 ### v2.7.11
 - **首页顶部按钮造型优化**：将「进入管理后台」由胶囊形改为圆角矩形（桌面 10px、小屏 9px），与导航栏主题切换等控件风格统一，深浅色与移动端同步适配

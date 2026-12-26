@@ -513,6 +513,19 @@ body {
   background: var(--text-muted);
 }
 
+/* ---- 隐藏滚动条（保留滚动功能，覆盖各页面的滚动条美化样式） ---- */
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 /* ---- 代码/日志区（gateway 用） ---- */
 .gw-log-view {
   background: var(--code-bg);

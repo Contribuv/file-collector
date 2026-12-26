@@ -444,3 +444,16 @@ body {
     padding: 8px 12px 20px;
   }
 }
+
+/* ---- 隐藏滚动条（保留滚动功能） ---- */
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
